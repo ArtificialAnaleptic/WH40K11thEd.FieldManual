@@ -2,1863 +2,2069 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>WH40K 11th Ed — Field Manual</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#121110" id="meta-theme-color">
+<title>40K 11th Ed — Tabletop Reference</title>
 <style>
-  /* ═══════════════════════════════════════════
-     DESIGN TOKENS
-  ═══════════════════════════════════════════ */
+  /* ==========================================================================
+     THEME VARIABLES (OLED Dark Mode & Original LaTeX Parchment Mode)
+     ========================================================================== */
   :root {
-    --gold: #c9922a;
-    --gold-bright: #e8b44a;
-    --gold-dim: #7a5519;
-    --red: #8b1a1a;
-    --red-bright: #c0392b;
-    --bg-deep: #0d0b09;
-    --bg-dark: #141210;
-    --bg-mid: #1c1915;
-    --bg-panel: #201d18;
-    --bg-card: #252017;
-    --border-gold: rgba(201,146,42,0.35);
-    --border-bright: rgba(232,180,74,0.6);
-    --text-primary: #e8dfc8;
-    --text-muted: #8a7d68;
-    --text-gold: #c9922a;
-    --text-bright: #f0e8d0;
-    --cp-blue: #2a6080;
-    --cp-blue-bright: #4a90b8;
-    --serif: 'Cinzel', serif;
-    --body: 'Crimson Text', serif;
-    --mono: 'Share Tech Mono', monospace;
-
-    /* ── Typography scale: minimum 12px rendered ── */
-    --text-xs:   0.75rem;   /* 12px — absolute floor */
-    --text-sm:   0.8125rem; /* 13px — labels, badges */
-    --text-base: 0.9375rem; /* 15px — body copy */
-    --text-md:   1rem;      /* 16px — prominent body */
-    --text-lg:   1.0625rem; /* 17px — section titles */
-
-    /* ── Safe-area-aware bottom offset ── */
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-    /* Phase bar height: 64px content + safe area */
-    --bar-height: calc(64px + var(--safe-bottom));
+    --bg: #121110;
+    --surface: #1D1B19;
+    --surface-2: #272421;
+    --surface-note: #24211E;
+    --text: #EFECE6;
+    --text-muted: #A39B91;
+    --accent: #D94848;
+    --accent-soft: rgba(217, 72, 72, 0.16);
+    --accent-text: #FFFFFF;
+    --good: #4FA84F;
+    --good-soft: rgba(79, 168, 79, 0.18);
+    --border: #332F2B;
+    --border-strong: #4A443E;
+    --ink-badge: #38332E;
+    --ink-badge-text: #EFECE6;
+    --neutral-badge: #2E2A26;
+    --neutral-badge-text: #D6CCBC;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --font-serif: Georgia, "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --nav-h: 62px;
+    --top-h: 56px;
   }
 
-  /* ═══════════════════════════════════════════
+  [data-theme="parchment"] {
+    --bg: #EFE7DA;
+    --surface: #FBF8F2;
+    --surface-2: #F3ECE0;
+    --surface-note: #EFE7DA;
+    --text: #1E1B18;
+    --text-muted: #6B635B;
+    --accent: #8A1F1F;
+    --accent-soft: rgba(138, 31, 31, 0.10);
+    --accent-text: #FFFFFF;
+    --good: #2E6B2E;
+    --good-soft: rgba(46, 107, 46, 0.12);
+    --border: #D6CCBC;
+    --border-strong: #B8AC99;
+    --ink-badge: #1E1B18;
+    --ink-badge-text: #FFFFFF;
+    --neutral-badge: #D6CCBC;
+    --neutral-badge-text: #1E1B18;
+    --shadow: 0 4px 14px rgba(30, 27, 24, 0.12);
+  }
+
+  /* ==========================================================================
      RESET & BASE
-  ═══════════════════════════════════════════ */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  /* Use dvh where supported so the bar doesn't hide behind the address bar;
-     fall back to 100vh on older browsers */
-  html {
-    font-size: 16px;
-    scroll-behavior: smooth;
-    /* Prevent double-tap zoom on buttons without removing pinch-zoom */
-    touch-action: manipulation;
-  }
-
-  body {
-    background: var(--bg-deep);
-    color: var(--text-primary);
-    font-family: var(--body);
-    font-size: var(--text-base);
-    line-height: 1.65;
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow-x: hidden;
-    -webkit-tap-highlight-color: transparent; /* suppress grey flash on tap */
-    -webkit-text-size-adjust: 100%;           /* prevent iOS auto font inflation */
-  }
-
-  /* ── SCANLINE TEXTURE ── */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0,0,0,0.04) 2px,
-      rgba(0,0,0,0.04) 4px
-    );
-    pointer-events: none;
-    z-index: 1000;
-  }
-
-  /* ═══════════════════════════════════════════
-     SCREENS
-  ═══════════════════════════════════════════ */
-  .screen {
-    display: none;
-    /* Use dvh so content clears the address bar; add bar height for phase screens */
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding-bottom: var(--bar-height);
-    animation: fadeIn 0.25s ease;
-  }
-  .screen.active { display: block; }
-
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-  /* ── HOME screen uses flex ── */
-  #screen-home {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0;
-    background: var(--bg-deep);
-    /* Home has no phase bar, so only needs safe-area padding at bottom */
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  #screen-home.active { display: flex; }
-
-  /* ═══════════════════════════════════════════
-     HOME — HEADER
-  ═══════════════════════════════════════════ */
-  .home-header {
-    width: 100%;
-    text-align: center;
-    padding: 2.5rem 1.5rem 1.5rem;
-    border-bottom: 1px solid var(--border-gold);
-    background: var(--bg-dark);
-    position: relative;
-    overflow: hidden;
-  }
-  .home-header::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 50% 0%, rgba(201,146,42,0.08) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .aquila {
-    font-size: 3rem;
-    color: var(--gold);
-    line-height: 1;
-    margin-bottom: 0.75rem;
-    filter: drop-shadow(0 0 12px rgba(201,146,42,0.4));
-  }
-
-  .home-title {
-    font-family: var(--serif);
-    font-size: clamp(1.15rem, 5vw, 1.55rem);
-    font-weight: 700;
-    color: var(--gold-bright);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    line-height: 1.2;
-    margin-bottom: 0.35rem;
-  }
-
-  .home-subtitle {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — pure label, never body copy */
-    color: var(--text-muted);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-
-  /* ── HOME — NAV LIST ── */
-  .home-nav {
-    width: 100%;
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .home-section-label {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — section divider label */
-    color: var(--text-muted);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    padding: 0.75rem 0 0.3rem;
-    border-top: 1px solid rgba(201,146,42,0.15);
-    margin-top: 0.5rem;
-  }
-  .home-section-label:first-child { border-top: none; margin-top: 0; }
-
-  /* Touch target: minimum 48px tall per WCAG 2.5.5 */
-  .phase-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    min-height: 48px;
-    padding: 0.75rem 1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border-gold);
-    border-left: 3px solid var(--gold-dim);
-    color: var(--text-primary);
-    font-family: var(--serif);
-    font-size: var(--text-base); /* 15px — was 0.85rem (13.6px) */
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.18s, border-color 0.18s, color 0.18s;
-    text-align: left;
-    width: 100%;
-    position: relative;
-    overflow: hidden;
-  }
-  .phase-btn::after {
-    content: '›';
-    position: absolute;
-    right: 1rem;
-    font-size: 1.25rem;
-    color: var(--gold-dim);
-    transition: right 0.18s, color 0.18s;
-  }
-  .phase-btn:hover, .phase-btn:active {
-    background: var(--bg-panel);
-    border-left-color: var(--gold-bright);
-    color: var(--gold-bright);
-  }
-  .phase-btn:active::after { right: 0.75rem; color: var(--gold-bright); }
-
-  .phase-btn .phase-num {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — roman numeral badge */
-    color: var(--gold-dim);
-    width: 1.5rem;
-    text-align: center;
-    flex-shrink: 0;
-  }
-
-  .ref-btn {
-    border-left-color: var(--red);
-    background: rgba(139,26,26,0.12);
-    border-color: rgba(139,26,26,0.4);
-  }
-  .ref-btn:hover, .ref-btn:active {
-    background: rgba(139,26,26,0.2);
-    border-left-color: var(--red-bright);
-    color: var(--red-bright);
-  }
-  .ref-btn::after { color: rgba(139,26,26,0.6); }
-
-  .cp-badge {
-    display: inline-flex;
-    align-items: center;
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — pill badge */
-    color: var(--cp-blue-bright);
-    background: rgba(42,96,128,0.2);
-    border: 1px solid rgba(74,144,184,0.3);
-    padding: 0.15rem 0.45rem;
-    margin-left: 0.3rem;
-  }
-
-  /* ═══════════════════════════════════════════
-     PHASE PAGES — HEADER
-  ═══════════════════════════════════════════ */
-  .page-header {
-    padding: 1rem 1.25rem 0.875rem;
-    background: var(--bg-dark);
-    border-bottom: 1px solid var(--border-gold);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  /* Touch target: 44px tall */
-  .page-back {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — breadcrumb */
-    color: var(--text-muted);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: 0.3rem;
-    margin-bottom: 0.25rem;
-    transition: color 0.18s;
-    background: none;
-    border: none;
-    padding: 0;
-  }
-  .page-back:hover, .page-back:active { color: var(--gold-bright); }
-  .page-back::before { content: '‹ '; }
-
-  .page-title {
-    font-family: var(--serif);
-    font-size: clamp(1rem, 3.8vw, 1.3rem);
-    font-weight: 700;
-    color: var(--gold-bright);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1.2;
-  }
-
-  .page-phase-indicator {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — "Phase N of 5" label */
-    color: var(--text-muted);
-    letter-spacing: 0.18em;
-    margin-top: 0.15rem;
-  }
-
-  .page-content {
-    padding: 1rem 1.25rem 1.5rem;
-  }
-
-  /* ═══════════════════════════════════════════
-     SECTION CARDS
-  ═══════════════════════════════════════════ */
-  .section-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-gold);
-    border-top: 2px solid var(--gold-dim);
-    padding: 1rem;
-    margin-bottom: 0.875rem;
-  }
-
-  .section-title {
-    font-family: var(--serif);
-    font-size: var(--text-sm);  /* 13px — was 0.8rem (12.8px), just lifts it clearly above floor */
-    font-weight: 600;
-    color: var(--gold);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 0.625rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--border-gold);
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .subsection-title {
-    font-family: var(--serif);
-    font-size: var(--text-xs);  /* 12px — internal label */
-    font-weight: 600;
-    color: var(--text-gold);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin: 0.75rem 0 0.35rem;
-  }
-  .subsection-title:first-child { margin-top: 0; }
-
-  p { margin-bottom: 0.5rem; font-size: var(--text-base); }
-  p:last-child { margin-bottom: 0; }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 0.5rem;
-  }
-  ul li {
-    padding: 0.2rem 0 0.2rem 1.1rem;
-    position: relative;
-    font-size: var(--text-base);
-    line-height: 1.55;
-  }
-  ul li::before {
-    content: '•';
-    position: absolute;
-    left: 0;
-    color: var(--gold-dim);
-  }
-
-  /* ── WARNING BOXES ── */
-  .warn-box {
-    background: rgba(139,26,26,0.15);
-    border-left: 3px solid var(--red);
-    border-top: 1px solid rgba(139,26,26,0.3);
-    border-bottom: 1px solid rgba(139,26,26,0.3);
-    border-right: 1px solid rgba(139,26,26,0.2);
-    padding: 0.6rem 0.875rem;
-    margin: 0.6rem 0;
-    font-size: var(--text-base);
-    color: #d4876a;
-  }
-  .warn-box strong {
-    color: #e8a080;
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — "⚠ LABEL" header */
-    letter-spacing: 0.1em;
-    display: block;
-    margin-bottom: 0.25rem;
-  }
-
-  /* ── MOVE TYPE GRID ── */
-  .move-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-    margin: 0.5rem 0;
-  }
-  .move-tile {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-gold);
-    padding: 0.65rem 0.75rem;
-  }
-  .move-tile .move-name {
-    font-family: var(--serif);
-    font-size: var(--text-xs);  /* 12px — tile header */
-    font-weight: 600;
-    color: var(--gold-bright);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.2rem;
-  }
-  .move-tile .move-stat {
-    font-family: var(--mono);
-    font-size: var(--text-sm);  /* 13px — stat value */
-    color: var(--gold);
-    margin-bottom: 0.2rem;
-  }
-  .move-tile p {
-    font-size: var(--text-xs);  /* 12px — tile body is the exception; very short phrases */
-    color: var(--text-muted);
-    margin: 0;
+     ========================================================================== */
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
     line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
+  button, input { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; }
+  h1, h2, h3, h4, p, ul, ol { margin: 0; }
 
-  /* ── WOUND TABLE ── */
-  .wound-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: var(--mono);
-    font-size: var(--text-sm);  /* 13px — was 0.78rem (12.5px) */
-    margin: 0.5rem 0;
-  }
-  .wound-table th {
-    background: var(--bg-panel);
-    color: var(--gold);
-    font-size: var(--text-xs);  /* 12px — column header label */
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.45rem 0.7rem;
-    border: 1px solid var(--border-gold);
-    text-align: left;
-  }
-  .wound-table td {
-    padding: 0.4rem 0.7rem;
-    border: 1px solid rgba(201,146,42,0.15);
-    color: var(--text-primary);
-  }
-  .wound-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
-  .wound-table .result {
-    color: var(--gold-bright);
-    font-weight: 600;
-  }
-
-  /* ── ATTACK SEQUENCE ── */
-  .attack-flow {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin: 0.5rem 0;
-  }
-  .attack-step {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.7rem 0.875rem;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-gold);
-    border-bottom: none;
-    position: relative;
-  }
-  .attack-step:last-child { border-bottom: 1px solid var(--border-gold); }
-  .attack-step-num {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — step number badge */
-    color: var(--bg-dark);
-    background: var(--gold-dim);
-    width: 1.5rem;
-    height: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 0.1rem;
-  }
-  .attack-step-name {
-    font-family: var(--serif);
-    font-size: var(--text-xs);  /* 12px — step name */
-    font-weight: 600;
-    color: var(--gold);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 0.2rem;
-  }
-  .attack-step p {
-    font-size: var(--text-sm);  /* 13px — step description */
-    color: var(--text-muted);
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  /* ═══════════════════════════════════════════
-     STRATAGEM CARDS
-  ═══════════════════════════════════════════ */
-  .strat-card {
-    background: var(--bg-card);
-    border: 1px solid rgba(74,144,184,0.3);
-    border-top: 2px solid var(--cp-blue);
-    padding: 0.875rem 1rem;
-    margin-bottom: 0.625rem;
-  }
-  .strat-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-  }
-  .strat-name {
-    font-family: var(--serif);
-    font-size: var(--text-sm);  /* 13px — was 0.8rem (12.8px) */
-    font-weight: 700;
-    color: var(--cp-blue-bright);
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    flex: 1;
-  }
-  .strat-cost {
-    font-family: var(--mono);
-    font-size: var(--text-sm);  /* 13px — CP badge */
-    color: var(--bg-dark);
-    background: var(--cp-blue);
-    padding: 0.15rem 0.5rem;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .strat-timing {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — "Yours / Theirs / Either" row */
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    margin-bottom: 0.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  .strat-timing .turn-badge {
-    font-size: var(--text-xs);  /* 12px — coloured pill */
-    padding: 0.15rem 0.45rem;
-    border: 1px solid;
-  }
-  .turn-your {
-    color: #5ab85a;
-    border-color: rgba(74,155,74,0.45);
-    background: rgba(74,155,74,0.12);
-  }
-  .turn-opp {
-    color: #c87840;
-    border-color: rgba(176,96,48,0.45);
-    background: rgba(176,96,48,0.12);
-  }
-  .turn-both {
-    color: var(--cp-blue-bright);
-    border-color: rgba(74,144,184,0.45);
-    background: rgba(74,144,184,0.12);
-  }
-  .strat-card p { font-size: var(--text-base); color: var(--text-primary); margin-bottom: 0.35rem; }
-
-  /* ── CORE ABILITY LIST ── */
-  .ability-item {
-    padding: 0.7rem 0;
-    border-bottom: 1px solid rgba(201,146,42,0.12);
-  }
-  .ability-item:last-child { border-bottom: none; }
-  .ability-keyword {
-    font-family: var(--mono);
-    font-size: var(--text-sm);  /* 13px — was 0.72rem (11.5px) — CRITICAL FIX */
-    color: var(--gold-bright);
-    letter-spacing: 0.06em;
-    margin-bottom: 0.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .ability-keyword .kw-bracket {
-    color: var(--gold-dim);
-  }
-  .ability-desc {
-    font-size: var(--text-base);  /* 15px — was 0.83rem (13.3px); lift body copy */
-    color: var(--text-primary);
-    line-height: 1.55;
-  }
-
-  /* ═══════════════════════════════════════════
-     BOTTOM PHASE BAR
-     FIX: use dvh-aware height, env() safe area, 
-     and proper content clearance on screens
-  ═══════════════════════════════════════════ */
-  #phase-bar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--bg-dark);
-    border-top: 1px solid var(--border-gold);
-    z-index: 100;
-    display: none;
-    /* top padding = visual chrome; bottom = safe area for home indicator */
-    padding: 0.6rem 0.875rem 0;
-    padding-bottom: calc(0.5rem + var(--safe-bottom));
-  }
-  #phase-bar.visible { display: block; }
-
-  .phase-bar-inner {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    max-width: 600px;
+  .app-shell {
+    max-width: 640px;
     margin: 0 auto;
-  }
-
-  /* Touch target: each pip must be ≥44px; use min-height not padding hacks */
-  .phase-pip {
-    flex: 1;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    gap: 0.2rem;
-    min-height: 44px;
-    padding: 0.25rem 0.1rem;
-    justify-content: center;
-    transition: all 0.18s;
     position: relative;
   }
-  .phase-pip .pip-dot {
-    width: 10px;
-    height: 10px;
-    background: var(--bg-panel);
-    border: 1px solid var(--gold-dim);
-    transition: all 0.18s;
-  }
-  .phase-pip .pip-label {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — was 0.5rem (8px) — CRITICAL FIX */
-    color: var(--text-muted);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-align: center;
-    line-height: 1.1;
-    white-space: nowrap;
-  }
-  .phase-pip.active .pip-dot {
-    background: var(--gold-bright);
-    border-color: var(--gold-bright);
-    box-shadow: 0 0 6px rgba(232,180,74,0.5);
-    transform: scale(1.4);
-  }
-  .phase-pip.active .pip-label { color: var(--gold-bright); }
-  .phase-pip.done .pip-dot {
-    background: var(--gold-dim);
-    border-color: var(--gold-dim);
-  }
-  .phase-pip.done .pip-label { color: var(--gold-dim); }
 
-  .phase-bar-divider {
-    width: 1px;
-    height: 22px;
-    background: var(--border-gold);
-    flex-shrink: 0;
-  }
-
-  .quick-btns {
-    display: flex;
-    gap: 0.35rem;
-    flex-shrink: 0;
-  }
-
-  /* Touch target: 44px tall */
-  .quick-btn {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — was 0.55rem (8.8px) — CRITICAL FIX */
-    color: var(--cp-blue-bright);
-    background: rgba(42,96,128,0.2);
-    border: 1px solid rgba(74,144,184,0.35);
-    padding: 0 0.6rem;
-    min-height: 44px;
-    cursor: pointer;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    transition: background 0.18s, border-color 0.18s, color 0.18s;
-    white-space: nowrap;
-    text-align: center;
-    display: flex;
-    align-items: center;
-  }
-  .quick-btn:hover, .quick-btn.active-drawer {
-    background: rgba(42,96,128,0.4);
-    border-color: var(--cp-blue-bright);
-    color: #fff;
-  }
-
-  /* ═══════════════════════════════════════════
-     DRAWER OVERLAY
-     FIX: bottom accounts for safe area so drawer
-     content never hides behind home indicator
-  ═══════════════════════════════════════════ */
-  .drawer-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.72);
-    z-index: 200;
-    display: none;
-  }
-  .drawer-overlay.open { display: block; }
-
-  .drawer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    /* 82dvh so drawer can't cover sticky header on short phones */
-    max-height: 82dvh;
-    max-height: 82vh; /* fallback */
-    background: var(--bg-dark);
-    border-top: 2px solid var(--cp-blue);
-    z-index: 201;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;  /* smooth momentum scroll on iOS */
-    transform: translateY(100%);
-    transition: transform 0.28s ease;
-  }
-  .drawer.open { transform: translateY(0); }
-
-  .drawer-header {
+  /* ==========================================================================
+     STICKY TOP BAR (SEARCH + THEME TOGGLE)
+     ========================================================================== */
+  .top-bar {
     position: sticky;
     top: 0;
-    background: var(--bg-dark);
-    border-bottom: 1px solid var(--border-gold);
-    padding: 0.875rem 1.25rem;
+    z-index: 40;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .search-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    width: 17px;
+    height: 17px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 38px 0 36px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-clear {
+    position: absolute;
+    right: 4px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .search-clear.visible { display: flex; }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* ==========================================================================
+     MAIN CONTENT & SUB-PILLS
+     ========================================================================== */
+  .main-content {
+    flex: 1;
+    padding: 10px 12px calc(var(--nav-h) + 20px);
+  }
+  .sub-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sub-pills::-webkit-scrollbar { display: none; }
+  .pill {
+    min-height: 40px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .pill .pill-num {
+    font-size: 11px;
+    opacity: 0.8;
+    font-family: var(--font-mono);
+  }
+
+  /* ==========================================================================
+     TYPOGRAPHY, CARDS & BADGES
+     ========================================================================== */
+  .section-title {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    margin: 14px 0 8px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-title:first-child { margin-top: 2px; }
+  .section-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: -4px 0 10px;
+    line-height: 1.35;
+  }
+  .rr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .card-accent {
+    border-left: 4px solid var(--accent);
+  }
+  .card-ink {
+    border-left: 4px solid var(--ink-badge);
+  }
+  .card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    z-index: 1;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
   }
-  .drawer-title {
-    font-family: var(--serif);
-    font-size: var(--text-md);  /* 16px — drawer heading */
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 17px;
     font-weight: 700;
-    color: var(--cp-blue-bright);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--text);
   }
-  /* Touch target: 44px */
-  .drawer-close {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — close button label */
-    color: var(--text-muted);
-    background: none;
-    border: 1px solid var(--border-gold);
-    padding: 0 0.75rem;
-    min-height: 44px;
-    cursor: pointer;
-    letter-spacing: 0.1em;
-    display: flex;
-    align-items: center;
+  .card-title-red { color: var(--accent); }
+  .note-box {
+    background: var(--surface-note);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    font-size: 13.5px;
+    margin-top: 8px;
   }
-  .drawer-close:hover { color: var(--gold-bright); border-color: var(--gold-bright); }
+  .txt-red { color: var(--accent); font-weight: 700; }
+  .txt-good { color: var(--good); font-weight: 700; }
+  .txt-muted { color: var(--text-muted); }
 
-  .drawer-content {
-    padding: 1rem 1.25rem;
-    /* Bottom padding clears safe area inside the scrollable area */
-    padding-bottom: calc(1.5rem + var(--safe-bottom));
-  }
-
-  /* ── KEYWORD SEARCH ── */
-  .keyword-search {
-    width: 100%;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-gold);
-    color: var(--text-primary);
-    font-family: var(--mono);
-    font-size: var(--text-base); /* 15px — input text must be ≥16px on iOS to avoid auto-zoom;
-                                    15px is close enough with our explicit base font-size set */
-    padding: 0.6rem 0.875rem;
-    margin-bottom: 0.875rem;
-    outline: none;
-    letter-spacing: 0.04em;
-    /* iOS rounds inputs; flatten to match the theme */
-    border-radius: 0;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .keyword-search:focus { border-color: var(--gold-bright); }
-  .keyword-search::placeholder { color: var(--text-muted); }
-
-  /* ── OBJECTIVES BOX ── */
-  .obj-item {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.5rem 0.875rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid rgba(201,146,42,0.1);
-    align-items: start;
-  }
-  .obj-item:last-child { border-bottom: none; }
-  .obj-label {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — short label column */
-    color: var(--gold-dim);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    padding-top: 0.15rem;
-  }
-  .obj-value { font-size: var(--text-base); }
-
-  /* ── TAG ── */
+  /* Tags & Badges */
   .tag {
     display: inline-block;
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — keyword tag */
-    color: var(--text-muted);
-    border: 1px solid rgba(138,125,104,0.3);
-    padding: 0.05rem 0.35rem;
-    letter-spacing: 0.06em;
-    margin-left: 0.3rem;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
     vertical-align: middle;
+    line-height: 1.25;
   }
-  .tag.red { color: var(--red-bright); border-color: rgba(192,57,43,0.35); }
+  .tag-red { background: var(--accent); color: #fff; }
+  .tag-ink { background: var(--ink-badge); color: var(--ink-badge-text); }
+  .tag-neutral { background: var(--neutral-badge); color: var(--neutral-badge-text); }
+  .tag-good { background: var(--good); color: #fff; }
 
-  /* ── PHASE PREV/NEXT ── */
+  /* Inline Cross-Reference Chips */
+  .xref-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .xref {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 9px;
+    min-height: 32px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    transition: opacity 0.12s;
+  }
+  .xref:active { opacity: 0.7; }
+  .xref::after { content: "↗"; font-size: 11px; }
+
+  /* Collapsible Accordion */
+  .acc-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .acc-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 15px;
+    background: var(--surface);
+  }
+  .acc-btn .acc-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .acc-chev {
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    transition: transform 0.18s;
+    flex-shrink: 0;
+  }
+  .acc-item.open .acc-chev { transform: rotate(180deg); }
+  .acc-body {
+    display: none;
+    padding: 0 12px 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    font-size: 14px;
+  }
+  .acc-item.open .acc-body { display: block; }
+
+  /* Lists & Tables */
+  .step-list { display: flex; flex-direction: column; gap: 8px; }
+  .step-row {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mini-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13.5px;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .data-table th, .data-table td {
+    text-align: left;
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  /* Battle Round Strip */
+  .round-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 6px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .round-strip::-webkit-scrollbar { display: none; }
+  .round-chip {
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .round-chip.p1 { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .round-chip.p2 { background: var(--ink-badge); color: var(--ink-badge-text); border-color: var(--ink-badge); }
+
+  /* Phase Nav Footer */
   .phase-nav {
     display: flex;
-    gap: 0.6rem;
-    padding: 1rem 1.25rem 1.5rem;
-    max-width: 600px;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
   }
-  /* Touch target: 48px */
   .phase-nav-btn {
     flex: 1;
-    min-height: 48px;
-    padding: 0.75rem 0.5rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border-gold);
-    color: var(--text-muted);
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — prev/next label */
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.18s;
-    text-align: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-weight: 700;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .phase-nav-btn:disabled { opacity: 0.35; cursor: default; }
+  .phase-nav-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Interactive Wound Widget */
+  .wound-calc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    margin-top: 8px;
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stepper-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    font-weight: 700;
+    font-size: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .phase-nav-btn:hover { color: var(--gold-bright); border-color: var(--gold-bright); background: var(--bg-panel); }
-  .phase-nav-btn.next {
-    color: var(--gold);
-    border-color: var(--gold-dim);
-    background: rgba(201,146,42,0.07);
+  .stepper-val {
+    min-width: 28px;
+    text-align: center;
+    font-weight: 700;
+    font-family: var(--font-mono);
   }
-  .phase-nav-btn.next:hover { background: rgba(201,146,42,0.14); }
-  .phase-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .wound-res {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 6px;
+    min-width: 48px;
+    text-align: center;
+  }
 
-  /* ── CP RESTRICTION BOX ── */
-  .strat-rules-box {
-    background: rgba(42,96,128,0.1);
-    border: 1px solid rgba(74,144,184,0.25);
-    padding: 0.875rem;
-    margin-bottom: 1rem;
-    font-size: var(--text-base);
-  }
-  .strat-rules-box .strat-rule-title {
-    font-family: var(--mono);
-    font-size: var(--text-xs);  /* 12px — box heading */
-    color: var(--cp-blue-bright);
-    letter-spacing: 0.15em;
+  /* Mission Matcher */
+  .disp-group { margin-bottom: 10px; }
+  .disp-label {
+    font-size: 12px;
+    font-weight: 700;
     text-transform: uppercase;
-    margin-bottom: 0.45rem;
-  }
-
-  /* ── SCROLLBAR ── */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: var(--bg-deep); }
-  ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
-
-  /* ═══════════════════════════════════════════
-     DESKTOP OVERRIDES (≥700px)
-  ═══════════════════════════════════════════ */
-  @media (min-width: 700px) {
-    :root {
-      --text-xs:   0.8125rem; /* 13px on desktop */
-      --text-sm:   0.875rem;  /* 14px */
-      --text-base: 0.9375rem; /* 15px — unchanged */
-      --text-md:   1rem;
-      --text-lg:   1.0625rem;
-    }
-    body { font-size: var(--text-base); }
-    .page-content { max-width: 680px; margin: 0 auto; }
-    .phase-nav { max-width: 680px; margin: 0 auto; }
-    #screen-home { align-items: center; }
-    .home-header {
-      max-width: 680px;
-      border: 1px solid var(--border-gold);
-      border-top: none;
-      margin-top: 0;
-      padding: 3rem 2rem 2rem;
-    }
-    .home-nav { max-width: 680px; }
-    .home-title { font-size: 1.6rem; }
-    .page-header { max-width: 100%; }
-    .move-tile p { font-size: 0.8125rem; } /* can be smaller on desktop since it's not a touch device */
-  }
-
-  /* ── UTILITIES ── */
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
-
-  .inline-code {
-    font-family: var(--mono);
-    font-size: 0.875em; /* relative em — shrinks proportionally with context */
-    color: var(--gold);
-    background: rgba(201,146,42,0.1);
-    padding: 0 0.3em;
-  }
-
-  .note {
-    font-family: var(--body);
-    font-style: italic;
+    letter-spacing: 0.05em;
     color: var(--text-muted);
-    font-size: var(--text-sm);
-    margin-top: 0.35rem;
+    margin-bottom: 6px;
   }
+  .disp-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .disp-pill {
+    min-height: 38px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .disp-pill.active-me {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .disp-pill.active-opp {
+    background: var(--ink-badge);
+    border-color: var(--ink-badge);
+    color: var(--ink-badge-text);
+  }
+  .mission-line {
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .mission-line:last-child { margin-bottom: 0; }
+
+  /* Search Results */
+  .search-view {
+    display: none;
+    padding: 10px 12px calc(var(--nav-h) + 20px);
+  }
+  .search-view.active { display: block; }
+  .search-count {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .search-card {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .search-card:active { border-color: var(--accent); }
+  .search-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .search-cat {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .search-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .search-snippet {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  mark {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+
+  /* ==========================================================================
+     STICKY BOTTOM NAV (5 TABS)
+     ========================================================================== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 640px;
+    height: var(--nav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border-strong);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 50;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    position: relative;
+  }
+  .nav-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 0 0 3px 3px;
+  }
+
+  /* ==========================================================================
+     CROSS-REFERENCE QUICK-PEEK BOTTOM SHEET
+     ========================================================================== */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    z-index: 90;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet-panel {
+    width: 100%;
+    max-width: 640px;
+    max-height: 82vh;
+    background: var(--surface);
+    border-top: 2px solid var(--accent);
+    border-radius: 16px 16px 0 0;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.16s ease-out;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0.7; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .sheet-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sheet-title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .sheet-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sheet-body {
+    padding: 12px 14px 22px;
+    overflow-y: auto;
+    font-size: 14.5px;
+    line-height: 1.48;
+  }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  HOME                                                        -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-home" class="screen active">
-  <div class="home-header">
-    <div class="aquila">☩</div>
-    <div class="home-title">Warhammer 40,000<br>Field Manual</div>
-    <div class="home-subtitle">11th Edition · Core Rules Reference</div>
-  </div>
-  <div class="home-nav">
-    <div class="home-section-label">Game Turn — In Order</div>
-    <button class="phase-btn" onclick="goToPhase(0)">
-      <span class="phase-num">I</span>Command Phase
+<div class="app-shell">
+  <!-- STICKY TOP BAR -->
+  <header class="top-bar">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="global-search" class="search-input" placeholder="Search rules, keywords, strats, 24.10..." autocomplete="off" spellcheck="false">
+      <button id="search-clear" class="search-clear" aria-label="Clear search">&times;</button>
+    </div>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme" title="Toggle Dark / Parchment Mode">
+      <svg id="theme-icon-sun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg id="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
     </button>
-    <button class="phase-btn" onclick="goToPhase(1)">
-      <span class="phase-num">II</span>Movement Phase
+  </header>
+
+  <!-- SEARCH RESULTS VIEW -->
+  <section id="search-view" class="search-view" aria-live="polite"></section>
+
+  <!-- MAIN TAB CONTENT -->
+  <main id="main-content" class="main-content"></main>
+
+  <!-- STICKY BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button class="nav-btn active" data-tab="turn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Turn</span>
     </button>
-    <button class="phase-btn" onclick="goToPhase(2)">
-      <span class="phase-num">III</span>Shooting Phase
+    <button class="nav-btn" data-tab="combat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></svg>
+      <span>Combat</span>
     </button>
-    <button class="phase-btn" onclick="goToPhase(3)">
-      <span class="phase-num">IV</span>Charge Phase
+    <button class="nav-btn" data-tab="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span>Field</span>
     </button>
-    <button class="phase-btn" onclick="goToPhase(4)">
-      <span class="phase-num">V</span>Fight Phase
+    <button class="nav-btn" data-tab="missions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      <span>Missions</span>
     </button>
-
-    <div class="home-section-label">Quick Reference</div>
-    <button class="phase-btn ref-btn" onclick="showScreen('screen-stratagems')">
-      <span class="phase-num">CP</span>Universal Stratagems
-      <span class="cp-badge">9 stratagems</span>
+    <button class="nav-btn" data-tab="ref">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>Ref</span>
     </button>
-    <button class="phase-btn ref-btn" onclick="showScreen('screen-abilities')">
-      <span class="phase-num">KW</span>Core Abilities Glossary
-    </button>
-    <button class="phase-btn ref-btn" onclick="showScreen('screen-terrain')">
-      <span class="phase-num">⊞</span>Terrain &amp; Objectives
-    </button>
-  </div>
-</div>
+  </nav>
 
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  PHASE I — COMMAND                                          -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-phase-0" class="screen">
-  <div class="page-header">
-    <button class="page-back" onclick="goHome()">Home</button>
-    <div class="page-title">I. Command Phase</div>
-    <div class="page-phase-indicator">Phase 1 of 5</div>
-  </div>
-  <div class="page-content">
-
-    <div class="section-card">
-      <div class="section-title">Start of Phase</div>
-      <p>Resolve any abilities that trigger at the start of the Command phase.</p>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Gain CP</div>
-      <p>Both players gain <strong style="color:var(--cp-blue-bright)">1 Command Point (CP)</strong>.</p>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Battle-Shock</div>
-      <p>Make one roll for each unit that is <em>currently battle-shocked</em> OR <em>at or below half-strength</em> (models or wounds remaining).</p>
-      <div class="subsection-title">The Roll</div>
-      <p>Roll <span class="inline-code">2D6</span> and compare to the unit's Leadership (Ld) characteristic. Equal to or higher = pass.</p>
-      <div class="subsection-title">Battle-Shocked Result (on fail)</div>
-      <ul>
-        <li>OC characteristic becomes <span class="inline-code">—</span></li>
-        <li>Cannot be targeted by Stratagems</li>
-        <li>Cannot start or complete Actions</li>
-      </ul>
-      <div class="warn-box">
-        <strong>⚠ Half-Strength</strong>
-        A unit is at half-strength if the number of models (or wounds, for single-model units) remaining is at or below half the starting count for the battle.
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Command Abilities</div>
-      <p>Resolve any other Command phase rules — faction abilities, special rules, etc.</p>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">End of Phase</div>
-      <p>Resolve any abilities that trigger at the end of the Command phase.</p>
-    </div>
-
-  </div>
-  <div class="phase-nav">
-    <button class="phase-nav-btn" disabled>← Previous</button>
-    <button class="phase-nav-btn next" onclick="goToPhase(1)">II. Movement →</button>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  PHASE II — MOVEMENT                                        -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-phase-1" class="screen">
-  <div class="page-header">
-    <button class="page-back" onclick="goHome()">Home</button>
-    <div class="page-title">II. Movement Phase</div>
-    <div class="page-phase-indicator">Phase 2 of 5</div>
-  </div>
-  <div class="page-content">
-
-    <div class="section-card">
-      <div class="section-title">Move Types</div>
-      <div class="move-grid">
-        <div class="move-tile">
-          <div class="move-name">Normal Move</div>
-          <div class="move-stat">M"</div>
-          <p>Unit must be unengaged.</p>
+  <!-- QUICK-PEEK CROSS-REFERENCE BOTTOM SHEET -->
+  <div id="sheet-backdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <h2 id="sheet-title" class="sheet-title">Rule</h2>
+          <span id="sheet-rr" class="rr hidden"></span>
         </div>
-        <div class="move-tile">
-          <div class="move-name">Advance</div>
-          <div class="move-stat">M + D6"</div>
-          <p>Unengaged. Cannot charge or start action this turn.</p>
-        </div>
-        <div class="move-tile">
-          <div class="move-name">Fall Back</div>
-          <div class="move-stat">M"</div>
-          <p>Engaged units only. Cannot shoot, charge, or start action.</p>
-        </div>
-        <div class="move-tile">
-          <div class="move-name">Remain Stationary</div>
-          <div class="move-stat">—</div>
-          <p>Any unit. No restrictions.</p>
-        </div>
+        <button id="sheet-close" class="sheet-close" aria-label="Close">&times;</button>
       </div>
-
-      <div class="subsection-title">Fall Back — Modes</div>
-      <ul>
-        <li><strong style="color:var(--text-bright)">Ordered Retreat</strong> — only if not battle-shocked</li>
-        <li><strong style="color:var(--text-bright)">Desperate Escape</strong> — mandatory if battle-shocked; Hazard roll per model; can move through enemy models</li>
-      </ul>
-
-      <div class="warn-box">
-        <strong>⚠ Engagement Range</strong>
-        2" horizontal + 5" vertical.
-      </div>
-      <div class="warn-box">
-        <strong>⚠ Coherency Check (End of Turn)</strong>
-        Every model must be within 2" of ≥1 other model AND within 9" horizontal / 5" vertical of every other model in the unit.
-      </div>
+      <div id="sheet-body" class="sheet-body"></div>
     </div>
-
-    <div class="section-card">
-      <div class="section-title">Flying &amp; Surging</div>
-      <ul>
-        <li><strong style="color:var(--text-bright)">Surge</strong> — when triggered, if not battle-shocked, unengaged, and has not moved this phase. Must move toward closest enemy.</li>
-        <li><strong style="color:var(--text-bright)">Take to the Skies</strong> — declare before moving; subtract 2" from max distance; can move through all models and terrain.</li>
-      </ul>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Embarking</div>
-      <p>After a normal, advance, or fall-back move:</p>
-      <ul>
-        <li>All models must end within 3" of the transport</li>
-        <li>Unit must not have been set up this turn</li>
-        <li>Transport must have sufficient capacity</li>
-      </ul>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Disembarking</div>
-      <ul>
-        <li><strong style="color:var(--text-bright)">Rapid</strong> — set up within 3"; transport made a normal or ingress move; cannot declare charge.</li>
-        <li><strong style="color:var(--text-bright)">Tactical</strong> — set up within 3"; transport stationary or not yet moved; unit then makes a normal or advance move.</li>
-        <li><strong style="color:var(--text-bright)">Combat</strong> — set up within 6"; any other circumstance; Hazard roll per model; battle-shocked; cannot charge.</li>
-        <li><strong style="color:var(--text-bright)">Emergency</strong> — transport was destroyed; Hazard roll per model; set up wholly within 6"; battle-shocked; cannot charge.</li>
-      </ul>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Strategic Reserves &amp; Ingress</div>
-      <ul>
-        <li>Max 50% of points. Arrive from battle round 2 onwards.</li>
-        <li>Set up wholly within 6" of a battlefield edge, more than 8" from all enemies.</li>
-        <li>Before round 3: cannot set up in opponent's deployment zone.</li>
-        <li>Not arrived by end of battle round 3 = <strong style="color:var(--red-bright)">destroyed</strong> (except units in arrived transports and repositioned units).</li>
-      </ul>
-      <div class="warn-box">
-        <strong>⚠ After an Ingress Move</strong>
-        A unit that made an ingress move cannot make any other move until the start of the next Charge phase.
-      </div>
-    </div>
-
-  </div>
-  <div class="phase-nav">
-    <button class="phase-nav-btn" onclick="goToPhase(0)">← I. Command</button>
-    <button class="phase-nav-btn next" onclick="goToPhase(2)">III. Shooting →</button>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  PHASE III — SHOOTING                                       -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-phase-2" class="screen">
-  <div class="page-header">
-    <button class="page-back" onclick="goHome()">Home</button>
-    <div class="page-title">III. Shooting Phase</div>
-    <div class="page-phase-indicator">Phase 3 of 5</div>
-  </div>
-  <div class="page-content">
-
-    <div class="section-card">
-      <div class="section-title">Shooting Types</div>
-      <ul>
-        <li><strong style="color:var(--text-bright)">Normal</strong> — unengaged, did not advance.</li>
-        <li><strong style="color:var(--text-bright)">Assault</strong> — unengaged, advanced; only <span class="tag">[ASSAULT]</span> weapons may be used.</li>
-        <li><strong style="color:var(--text-bright)">Close-Quarters</strong> — engaged, did not advance, has <span class="tag">[CLOSE-QUARTERS]</span> weapons or is MONSTER/VEHICLE.
-          <ul style="margin-top:0.3rem">
-            <li>Non-MONSTER/VEHICLE: [CLOSE-QUARTERS] weapons only; must target an engaged enemy unit.</li>
-            <li>MONSTER/VEHICLE: −1 to hit unless using [CLOSE-QUARTERS] vs engaged target. <span class="tag">[BLAST]</span> weapons cannot target engaged units.</li>
-          </ul>
-        </li>
-        <li><strong style="color:var(--text-bright)">Indirect</strong> — unengaged, did not advance, has <span class="tag">[INDIRECT FIRE]</span>; target need not be visible; target has BoC; cannot re-roll hits; unmodified 1–5 fail (1–3 if unit remained stationary and target visible to a friendly).</li>
-      </ul>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Targeting Rules</div>
-      <ul>
-        <li>Normal/Assault: target must be visible, within range, and unengaged.</li>
-        <li>Engaged MONSTER/VEHICLE can be targeted; −1 to hit.</li>
-        <li>Different weapons on the same model may target different units; one weapon cannot be split across targets.</li>
-      </ul>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Attack Sequence</div>
-      <div class="attack-flow">
-        <div class="attack-step">
-          <div class="attack-step-num">1</div>
-          <div>
-            <div class="attack-step-name">Hit Roll</div>
-            <p>Roll D6 ≥ BS/WS. Unmodified 1 always fails. Unmodified 6 = Critical Hit.</p>
-          </div>
-        </div>
-        <div class="attack-step">
-          <div class="attack-step-num">2</div>
-          <div>
-            <div class="attack-step-name">Wound Roll</div>
-            <p>Roll D6 vs S/T table. Unmodified 1 always fails. Unmodified 6 = Critical Wound.</p>
-          </div>
-        </div>
-        <div class="attack-step">
-          <div class="attack-step-num">3</div>
-          <div>
-            <div class="attack-step-name">Save Roll</div>
-            <p>D6 − AP vs Sv, or D6 vs InSv. Unmodified 1 always fails.</p>
-          </div>
-        </div>
-        <div class="attack-step">
-          <div class="attack-step-num">4</div>
-          <div>
-            <div class="attack-step-name">Damage</div>
-            <p>Model loses wounds equal to D characteristic. Excess damage is lost.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Wound Roll Table</div>
-      <table class="wound-table">
-        <thead>
-          <tr><th>Condition</th><th>Roll needed</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>S ≥ 2×T</td><td class="result">2+</td></tr>
-          <tr><td>S &gt; T</td><td class="result">3+</td></tr>
-          <tr><td>S = T</td><td class="result">4+</td></tr>
-          <tr><td>S &lt; T</td><td class="result">5+</td></tr>
-          <tr><td>S ≤ ½T</td><td class="result">6+</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Wound Allocation</div>
-      <p><strong style="color:var(--text-bright)">Groups:</strong> One group per CHARACTER; one group per matching Wounds/Sv/InSv set for non-CHARACTERs.</p>
-      <p><strong style="color:var(--text-bright)">Order:</strong> Wounded non-CHARACTER → unwounded non-CHARACTER → CHARACTER (last).</p>
-      <div class="warn-box">
-        <strong>⚠ CHARACTER Protection</strong>
-        No CHARACTER group may be allocated wounds before any non-CHARACTER group remains. Once all non-CHARACTERs are removed, wounds reach CHARACTERs normally.
-      </div>
-      <p>Work through saves lowest to highest. Within a group, select the model with lost wounds first.</p>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Benefit of Cover (BoC)</div>
-      <p>Worsen the attacker's BS by 1 if every model in the target unit is INFANTRY / BEASTS / SWARM <em>within a terrain area</em> OR <em>not fully visible due to intervening terrain or obscuring area</em>.</p>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Mortal Wounds &amp; Hazard Rolls</div>
-      <p><strong style="color:var(--text-bright)">Mortal Wounds:</strong> 1 MW = 1 wound lost, no saves. Inflicted after all normal damage from the same attack. FNP rolls can still be made.</p>
-      <p><strong style="color:var(--text-bright)">Hazard Roll:</strong> Roll D6. On 1–2: suffer 1 MW (or 3 MW if MONSTER/VEHICLE).</p>
-    </div>
-
-  </div>
-  <div class="phase-nav">
-    <button class="phase-nav-btn" onclick="goToPhase(1)">← II. Movement</button>
-    <button class="phase-nav-btn next" onclick="goToPhase(3)">IV. Charge →</button>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  PHASE IV — CHARGE                                          -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-phase-3" class="screen">
-  <div class="page-header">
-    <button class="page-back" onclick="goHome()">Home</button>
-    <div class="page-title">IV. Charge Phase</div>
-    <div class="page-phase-indicator">Phase 4 of 5</div>
-  </div>
-  <div class="page-content">
-
-    <div class="section-card">
-      <div class="section-title">Declaring a Charge</div>
-      <ul>
-        <li>Targets must be within 12" (need not be visible).</li>
-        <li>Select all charge targets before rolling.</li>
-      </ul>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Charge Roll</div>
-      <p>Roll <span class="inline-code">2D6</span> — this is the maximum distance of the charge move.</p>
-      <div class="subsection-title">Charge Move Conditions</div>
-      <ul>
-        <li>Each model must end <em>closer</em> to a charge target; within 1" if possible; engaged if possible.</li>
-        <li>Must end engaged with all declared charge targets.</li>
-        <li>Cannot end engaged with non-targets.</li>
-        <li>Each model in the charging unit gains <strong style="color:var(--gold-bright)">Fights First</strong>.</li>
-      </ul>
-    </div>
-
-  </div>
-  <div class="phase-nav">
-    <button class="phase-nav-btn" onclick="goToPhase(2)">← III. Shooting</button>
-    <button class="phase-nav-btn next" onclick="goToPhase(4)">V. Fight →</button>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  PHASE V — FIGHT                                            -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-phase-4" class="screen">
-  <div class="page-header">
-    <button class="page-back" onclick="goHome()">Home</button>
-    <div class="page-title">V. Fight Phase</div>
-    <div class="page-phase-indicator">Phase 5 of 5</div>
-  </div>
-  <div class="page-content">
-
-    <div class="section-card">
-      <div class="section-title">1. Pile In</div>
-      <p>Both players; active player first.</p>
-      <ul>
-        <li>Up to 3" if engaged OR made a charge move OR was selected for an overrun fight.</li>
-        <li>Select targets first: every engaged enemy unit (if engaged); or ≥1 within 5" (if not).</li>
-        <li>Models in base contact cannot move. Each moved model must end closer to its closest target and engaged if possible.</li>
-        <li>Must end engaged. Each model that started engaged must remain engaged.</li>
-      </ul>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">2. Fight Order</div>
-      <p><strong style="color:var(--text-bright)">Eligible:</strong> Engaged at start of Fight step, OR made a charge move.</p>
-      <div class="subsection-title">Step A — Fights First</div>
-      <p>Alternate selections; active player starts. Units with the Fights First keyword fight here.</p>
-      <div class="subsection-title">Step B — Remaining Combats</div>
-      <p>Start with the player who moved into this step; alternate selections.</p>
-      <div class="subsection-title">Fight Types</div>
-      <ul>
-        <li><strong style="color:var(--text-bright)">Normal Fight</strong> — unit is currently engaged.</li>
-        <li><strong style="color:var(--text-bright)">Overrun Fight</strong> — unit is unengaged (or was at start of step); one extra pile-in move, then fights.</li>
-      </ul>
-      <div class="warn-box">
-        <strong>⚠ New Fights First Units</strong>
-        If a Fights First unit becomes eligible during Remaining Combats, return to the Fights First step. When all eligible units are more than 5" from all enemies, a player may pass.
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">3. Consolidate</div>
-      <p>Both players; active player first. Up to 3" if the unit was eligible to fight this phase.</p>
-      <div class="subsection-title">Select mode (first applicable)</div>
-      <ul>
-        <li><strong style="color:var(--text-bright)">Ongoing</strong> — unit engaged. Stay engaged; move closer to enemies.</li>
-        <li><strong style="color:var(--text-bright)">Engaging</strong> — within 3" of enemies. Must end engaged; newly engaged enemy units that have not fought must fight next.</li>
-        <li><strong style="color:var(--text-bright)">Objective</strong> — within 3" of objective. Must end within range of it.</li>
-      </ul>
-    </div>
-
-  </div>
-  <div class="phase-nav">
-    <button class="phase-nav-btn" onclick="goToPhase(3)">← IV. Charge</button>
-    <button class="phase-nav-btn" disabled>End of Turn →</button>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  STRATAGEMS                                                 -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-stratagems" class="screen">
-  <div class="page-header">
-    <button class="page-back" onclick="goHome()">Home</button>
-    <div class="page-title">Universal Stratagems</div>
-    <div class="page-phase-indicator">Command Point Expenditure</div>
-  </div>
-  <div class="page-content">
-
-    <div class="strat-rules-box">
-      <div class="strat-rule-title">Using Stratagems</div>
-      <ul>
-        <li>Select targets → reduce CP by cost → resolve effect.</li>
-        <li>Cannot use the same stratagem more than once per phase.</li>
-        <li>Cannot target the same unit with more than one stratagem per phase (unless stated).</li>
-        <li>Additional cost sections (+1CP etc.) require that extra payment.</li>
-      </ul>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Command Re-Roll</div>
-        <div class="strat-cost">1CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-both">Either Player's Turn</span>
-        Any phase
-      </div>
-      <p><strong>When:</strong> Just after making an Advance, Charge, Damage, Hazard, Hit, Save, Wound roll, or a roll to determine attacks for a friendly unit/model.</p>
-      <p><strong>Effect:</strong> Re-roll that roll. Rolling multiple dice: select one die. Charge rolls must be re-rolled in full.</p>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Epic Challenge</div>
-        <div class="strat-cost">1CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-your">Your Turn</span>
-        Fight phase
-      </div>
-      <p><strong>When:</strong> Just after a friendly CHARACTER unit is selected to fight.</p>
-      <p><strong>Effect:</strong> Select one CHARACTER model. Until end of phase, that model's melee weapons gain <span class="tag">[PRECISION]</span>.</p>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Insane Bravery</div>
-        <div class="strat-cost">1CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-your">Your Turn</span>
-        Command phase — Battle-Shock step
-      </div>
-      <p><strong>When:</strong> Just before making a battle-shock roll for a friendly unit.</p>
-      <p><strong>Effect:</strong> That battle-shock roll automatically succeeds.</p>
-      <p class="note">Once per battle.</p>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Explosives</div>
-        <div class="strat-cost">1CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-your">Your Turn</span>
-        Shooting phase
-      </div>
-      <p><strong>Target:</strong> One friendly unengaged EXPLOSIVES/GRENADES unit eligible to shoot that did not advance.</p>
-      <p><strong>Effect:</strong> Select one EXPLOSIVES/GRENADES model and one unengaged enemy unit within 8" and visible. Roll 6D6: each 4+ = 1 mortal wound on that enemy unit.</p>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Crushing Impact</div>
-        <div class="strat-cost">1CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-your">Your Turn</span>
-        Charge phase
-      </div>
-      <p><strong>When:</strong> Just after a friendly MONSTER/VEHICLE unit ends a charge move.</p>
-      <p><strong>Effect:</strong> Select one engaged enemy unit and one model in your unit engaged with it. Roll D6s equal to that model's T: each 1 = your unit suffers 1 MW; each 5+ = enemy suffers 1 MW (max 6 MW total).</p>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Rapid Ingress</div>
-        <div class="strat-cost">1CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-opp">Opponent's Turn</span>
-        End of opponent's Movement phase
-      </div>
-      <p><strong>Target:</strong> One friendly unit in strategic reserves (excluding AIRCRAFT).</p>
-      <p><strong>Effect:</strong> Your unit makes an ingress move.</p>
-      <p class="note">Cannot be used during the first battle round.</p>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Fire Overwatch</div>
-        <div class="strat-cost">1CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-opp">Opponent's Turn</span>
-        End of opponent's Movement phase
-      </div>
-      <p><strong>Target:</strong> One friendly unengaged unit (excluding TITANIC).</p>
-      <p><strong>Effect:</strong> Snap shooting — target one visible enemy within 24". Hits only on unmodified 6; cannot re-roll hit rolls. Unit cannot start an action until end of phase.</p>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Smokescreen</div>
-        <div class="strat-cost">1CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-opp">Opponent's Turn</span>
-        Start of opponent's Shooting phase
-      </div>
-      <p><strong>Target:</strong> One friendly SMOKE unit.</p>
-      <p><strong>Effect:</strong> Until end of phase, each time an attack targets your SMOKE unit, or a unit not fully visible due to your SMOKE unit, that target has Benefit of Cover.</p>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Heroic Intervention</div>
-        <div class="strat-cost">1–2CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-opp">Opponent's Turn</span>
-        End of opponent's Charge phase
-      </div>
-      <p><strong>Target:</strong> One friendly unengaged unit within 12" of one or more enemy units (VEHICLE only if CHARACTER/WALKER).</p>
-      <p><strong>Effect:</strong> Resolve a charge. Select mode before rolling:</p>
-      <ul>
-        <li><strong style="color:var(--cp-blue-bright)">Leap to Defend (1CP)</strong> — targets must be units that charged this phase and are within max distance.</li>
-        <li><strong style="color:var(--cp-blue-bright)">Into the Fray (2CP)</strong> — charge roll result over 6 becomes 6; targets can be any enemy within 6" and within max distance.</li>
-      </ul>
-    </div>
-
-    <div class="strat-card">
-      <div class="strat-header">
-        <div class="strat-name">Counteroffensive</div>
-        <div class="strat-cost">2CP</div>
-      </div>
-      <div class="strat-timing">
-        <span class="turn-badge turn-opp">Opponent's Turn</span>
-        Fight step of opponent's Fight phase
-      </div>
-      <p><strong>When:</strong> Just after an enemy unit has resolved its attacks.</p>
-      <p><strong>Target:</strong> One friendly unit eligible to fight.</p>
-      <p><strong>Effect:</strong> Until end of phase, your unit has Fights First and must be the next unit selected to fight.</p>
-    </div>
-
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  CORE ABILITIES                                             -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-abilities" class="screen">
-  <div class="page-header">
-    <button class="page-back" onclick="goHome()">Home</button>
-    <div class="page-title">Core Abilities Glossary</div>
-    <div class="page-phase-indicator">Keyword Reference</div>
-  </div>
-  <div class="page-content">
-    <input type="text" class="keyword-search" id="ability-search" placeholder="Search keyword…" oninput="filterAbilities()" autocomplete="off">
-    <div id="ability-list" class="section-card" style="padding: 0.75rem 1rem;"></div>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  TERRAIN & OBJECTIVES                                       -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="screen-terrain" class="screen">
-  <div class="page-header">
-    <button class="page-back" onclick="goHome()">Home</button>
-    <div class="page-title">Terrain &amp; Objectives</div>
-    <div class="page-phase-indicator">Reference</div>
-  </div>
-  <div class="page-content">
-
-    <div class="section-card">
-      <div class="section-title">Terrain — Movement by Category</div>
-      <div class="subsection-title">Exposed &amp; Light</div>
-      <p>All models can move freely horizontally and vertically.</p>
-      <div class="subsection-title">Dense</div>
-      <ul>
-        <li>INFANTRY / BEASTS / SWARM / MOBILE can move horizontally freely.</li>
-        <li>INFANTRY / BEASTS / SWARM can move vertically freely.</li>
-        <li>All others move horizontally through sections ≤ 2" height only; climb vertically through taller sections.</li>
-        <li>Cannot end on an elevated surface unless all models are INFANTRY / BEASTS / SWARM / FLY / MONSTER and no part of the base overhangs the outer edge.</li>
-      </ul>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Terrain — Visibility</div>
-      <div class="subsection-title">Solid (Dense Terrain)</div>
-      <p>LOS cannot cross enclosed gaps ≤ 3" from ground level.</p>
-      <div class="subsection-title">Obscuring Area</div>
-      <p>If every line of sight between two models crosses an obscuring area (and neither model is within it), they cannot see each other.</p>
-      <div class="subsection-title">Hidden</div>
-      <p>INFANTRY / BEASTS / SWARM inside a dense area that received no ranged attacks this turn or last. Only visible within 15".</p>
-      <div class="subsection-title">Plunging Fire</div>
-      <p>+1 to BS if attacker is on terrain ≥ 3" high, or has TOWERING and target is within 12".</p>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Actions</div>
-      <div class="subsection-title">A unit cannot start an Action if:</div>
-      <ul>
-        <li>Not on the battlefield</li>
-        <li>AIRCRAFT or FORTIFICATION unit</li>
-        <li>Battle-shocked</li>
-        <li>OC = 0 or —</li>
-        <li>Engaged (unless TITANIC)</li>
-        <li>Made an advance or fall-back move this turn</li>
-        <li>Already started another action this turn</li>
-      </ul>
-      <div class="subsection-title">Starting an Action</div>
-      <p>Unit is not eligible to shoot (except TITANIC) or declare a charge until the action ends or the turn ends.</p>
-      <div class="subsection-title">Action Fails to Complete if:</div>
-      <p>Unit makes any move (except pile-in/consolidation) or leaves the battlefield.</p>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Objectives</div>
-      <div class="obj-item">
-        <div class="obj-label">Terrain Obj.</div>
-        <div class="obj-value">Objective = the terrain area itself. "Within range" = wholly within that area.</div>
-      </div>
-      <div class="obj-item">
-        <div class="obj-label">Marker Obj.</div>
-        <div class="obj-value">Within 3" horizontally and 5" vertically of the marker.</div>
-      </div>
-      <div class="obj-item">
-        <div class="obj-label">LOC</div>
-        <div class="obj-value">Total OC of all your models within range. Higher LOC controls; equal = contested.</div>
-      </div>
-      <div class="obj-item">
-        <div class="obj-label">Control</div>
-        <div class="obj-value">Assessed at end of each phase and each turn.</div>
-      </div>
-      <div class="obj-item">
-        <div class="obj-label">Secured</div>
-        <div class="obj-value">Objective remains controlled even with no models in range, until opponent's LOC exceeds yours at end of a phase.</div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  BOTTOM PHASE BAR                                           -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="phase-bar">
-  <div class="phase-bar-inner">
-    <div class="phase-pip" data-phase="0" onclick="goToPhase(0)" title="Command">
-      <div class="pip-dot"></div>
-      <div class="pip-label">Cmd</div>
-    </div>
-    <div class="phase-pip" data-phase="1" onclick="goToPhase(1)" title="Movement">
-      <div class="pip-dot"></div>
-      <div class="pip-label">Mov</div>
-    </div>
-    <div class="phase-pip" data-phase="2" onclick="goToPhase(2)" title="Shooting">
-      <div class="pip-dot"></div>
-      <div class="pip-label">Sht</div>
-    </div>
-    <div class="phase-pip" data-phase="3" onclick="goToPhase(3)" title="Charge">
-      <div class="pip-dot"></div>
-      <div class="pip-label">Chg</div>
-    </div>
-    <div class="phase-pip" data-phase="4" onclick="goToPhase(4)" title="Fight">
-      <div class="pip-dot"></div>
-      <div class="pip-label">Fgt</div>
-    </div>
-    <div class="phase-bar-divider"></div>
-    <div class="quick-btns">
-      <button class="quick-btn" onclick="goHome()">Home</button>
-      <button class="quick-btn" id="btn-strat-drawer" onclick="toggleDrawer('drawer-strat')">Strats</button>
-      <button class="quick-btn" id="btn-ability-drawer" onclick="toggleDrawer('drawer-ability')">Abilities</button>
-    </div>
-  </div>
-</div>
-
-<!-- ── STRAT DRAWER ── -->
-<div class="drawer-overlay" id="overlay-drawer-strat" onclick="closeDrawer('drawer-strat')"></div>
-<div class="drawer" id="drawer-strat">
-  <div class="drawer-header">
-    <div class="drawer-title">Stratagems</div>
-    <button class="drawer-close" onclick="closeDrawer('drawer-strat')">CLOSE ✕</button>
-  </div>
-  <div class="drawer-content" id="drawer-strat-content"></div>
-</div>
-
-<!-- ── ABILITY DRAWER ── -->
-<div class="drawer-overlay" id="overlay-drawer-ability" onclick="closeDrawer('drawer-ability')"></div>
-<div class="drawer" id="drawer-ability">
-  <div class="drawer-header">
-    <div class="drawer-title">Core Abilities</div>
-    <button class="drawer-close" onclick="closeDrawer('drawer-ability')">CLOSE ✕</button>
-  </div>
-  <div class="drawer-content">
-    <input type="text" class="keyword-search" id="drawer-ability-search" placeholder="Search keyword…" oninput="filterDrawerAbilities()" autocomplete="off">
-    <div id="drawer-ability-list"></div>
   </div>
 </div>
 
 <script>
-const PHASES = ['screen-phase-0','screen-phase-1','screen-phase-2','screen-phase-3','screen-phase-4'];
-let currentPhaseIndex = -1;
+/* ==========================================================================
+   DATA: COMPLETE 40K 11TH EDITION RULES REFERENCE
+   ========================================================================== */
 
-const ABILITIES = [
-  {kw:'ANTI-X Y+', desc:'Unmodified wound roll of Y+ = Critical Wound vs models with keyword X.'},
-  {kw:'ASSAULT', desc:'Enables Assault Shooting after an Advance move.'},
-  {kw:'BLAST X', desc:'+X attack dice per 5 models in the target unit (round down).'},
-  {kw:'CLEAVE X', desc:'+X attack dice per 5 models in the target unit (round down).'},
-  {kw:'CLOSE-QUARTERS', desc:'Enables Close-Quarters Shooting (also counts as [PISTOL]).'},
-  {kw:'DEADLY DEMISE X', desc:'On destruction, roll D6; on 6, units within 6" suffer X MW. If X is random, roll per unit.'},
-  {kw:'DEEP STRIKE', desc:'Ingress move can be anywhere >8" from enemies, including opponent\'s deployment zone.'},
-  {kw:'DEVASTATING WOUNDS', desc:'Critical Wound → attack ends; target suffers MW equal to D characteristic. Max 1 model per Critical Wound; excess MW lost.'},
-  {kw:'EXTRA ATTACKS', desc:'When fighting: must use all [EXTRA ATTACKS] weapons plus one other melee weapon.'},
-  {kw:'FEEL NO PAIN X+', desc:'Each time model would lose a wound (including MW), roll D6: on X+, the wound is not lost.'},
-  {kw:'FIGHTS FIRST', desc:'Every model must have this keyword; unit fights in the Fights First step.'},
-  {kw:'FIRING DECK X', desc:'Select up to X embarked models; TRANSPORT gains their ranged weapons this phase. Those units cannot shoot this turn.'},
-  {kw:'HAZARDOUS', desc:'One Hazard roll per [HAZARDOUS] weapon used in the attack sequence.'},
-  {kw:'HEAVY', desc:'+1 to hit if unit is unengaged, was not set up this turn, and moved ≤ 3".'},
-  {kw:'HOVER', desc:'When taking to the skies, do not subtract 2" from maximum distance.'},
-  {kw:'IGNORES COVER', desc:'Target unit cannot use Benefit of Cover against attacks with this keyword.'},
-  {kw:'INDIRECT FIRE', desc:'Enables Indirect Shooting; target need not be visible.'},
-  {kw:'INFILTRATORS', desc:'Deploy >8" from opponent\'s deployment zone and all enemy units.'},
-  {kw:'LANCE', desc:'+1 to wound if the unit made a charge move this turn.'},
-  {kw:'LEADER / SUPPORT', desc:'Leader and Support each attach to one bodyguard unit (one Leader + one Support max per bodyguard). Bodyguard\'s T used for wound rolls.'},
-  {kw:'LETHAL HITS', desc:'Critical Hit → may auto-wound (no wound roll required; cannot result in a Critical Wound).'},
-  {kw:'LONE OPERATIVE', desc:'Not visible beyond 12". Cannot be targeted by [INDIRECT FIRE] beyond 12".'},
-  {kw:'MELTA X', desc:'If target is within half range when targets are selected, add X to the Damage characteristic.'},
-  {kw:'ONE SHOT', desc:'Once per battle. Revived models cannot re-use it.'},
-  {kw:'PRECISION', desc:'May select a visible CHARACTER allocation group as the current allocation group.'},
-  {kw:'PSYCHIC', desc:'May ignore modifiers to BS/WS and hit roll. Counts as a psychic attack.'},
-  {kw:'RAPID FIRE X', desc:'+X attack dice if the target is within half range when targets are selected.'},
-  {kw:'SCOUTS X"', desc:'Pre-battle: scout move up to X" (must end >8" from enemies) OR redeploy from reserves into own deployment zone.'},
-  {kw:'STEALTH', desc:'If every model in the unit has this: the unit has Benefit of Cover against all ranged attacks.'},
-  {kw:'SUPER-HEAVY WALKER', desc:'Move through models (not TITANIC); horizontal through terrain ≤ 4" high. May grant MOBILE for the move (on 1 after move ends: battle-shocked).'},
-  {kw:'SUSTAINED HITS X', desc:'Critical Hit generates X additional hits.'},
-  {kw:'TORRENT', desc:'Attacks automatically hit; no hit roll required.'},
-  {kw:'TWIN-LINKED', desc:'Re-roll the wound roll for attacks made with this weapon.'},
+const PHASES = [
+  {
+    id: 'sot', label: 'SOT', name: 'Start of Turn', rr: '',
+    steps: [
+      { k: 'Start of Turn', v: 'Resolve anything that says "at the start of the turn".' }
+    ],
+    strats: '<span class="txt-muted">None</span>',
+    xrefs: []
+  },
+  {
+    id: 'cmd', label: '1. CMD', name: 'Command Phase', rr: '08.00',
+    steps: [
+      { k: 'Gain CP', v: 'Both players get 1 CP.' },
+      { k: 'Battle-shock', v: 'Test each of your units that is battle-shocked OR at half strength or less. Roll 2D6: equal to or more than Ld passes. Pass = no longer battle-shocked. Fail = battle-shocked. Max one test per unit.' },
+      { k: 'Command abilities', v: 'Use any "in the Command phase" abilities.' },
+      { k: 'End', v: 'Rules first, then check the mission and score.' }
+    ],
+    strats: '<p><span class="txt-red">You:</span> <strong>Insane Bravery</strong> (1CP), auto-pass one test, once per battle.</p><p class="txt-muted" style="margin-top:6px;font-size:13px;"><em>Battle-shocked: OC becomes "—", your stratagems can\'t target it, no actions.</em></p>',
+    xrefs: ['battleshock', 'strat-insane', 'objectives']
+  },
+  {
+    id: 'mov', label: '2. MOV', name: 'Movement Phase', rr: '09.00',
+    steps: [
+      { k: 'Move units', v: 'Pick units one at a time. <strong>Every</strong> unit must pick one, reserves included:<div class="grid-2" style="margin-top:6px;"><div class="mini-box"><strong>Stay still:</strong> no move.</div><div class="mini-box"><strong>Normal:</strong> up to M, end out of combat.</div><div class="mini-box"><strong>Advance:</strong> up to M + D6. No charge or actions, Assault guns only.</div><div class="mini-box"><strong>Fall back:</strong> up to M out of combat. No shooting, charging or actions.</div><div class="mini-box"><strong>Disembark:</strong> get out of a transport.</div><div class="mini-box"><strong>Ingress:</strong> arrive from reserves (round 2+).</div></div>' },
+      { k: 'End', v: 'Opponent\'s reactions happen here.' }
+    ],
+    strats: '<p><strong>Opponent, at the end:</strong></p><p style="margin-top:4px;"><strong>Fire Overwatch</strong> (1CP): shoot one visible unit within 24", 6s hit.</p><p style="margin-top:4px;"><strong>Rapid Ingress</strong> (1CP): arrive from reserves now (not round 1).</p>',
+    xrefs: ['moving', 'transports', 'reserves', 'strat-overwatch', 'strat-ingress']
+  },
+  {
+    id: 'sht', label: '3. SHT', name: 'Shooting Phase', rr: '10.00',
+    steps: [
+      { k: 'Shoot', v: 'Pick one unit, pick its shooting type, resolve ALL its attacks, then pick the next:<div class="grid-2" style="margin-top:6px;"><div class="mini-box"><strong>Normal:</strong> not in combat, didn\'t advance.</div><div class="mini-box"><strong>Assault:</strong> advanced. Assault weapons only.</div><div class="mini-box"><strong>Close-quarters:</strong> in combat. Close-quarters weapons at who you\'re fighting (monsters/vehicles: −1 to hit with other guns).</div><div class="mini-box"><strong>Indirect:</strong> didn\'t advance. Can hit what it can\'t see, target gets cover, 1 to 5 miss.</div></div>' },
+      { k: 'After shooting', v: 'That unit can\'t start an action this phase.' }
+    ],
+    strats: '<p><strong>Opponent, at the start:</strong> <strong>Smokescreen</strong> (1CP), Smoke unit and units behind it get cover.</p><p style="margin-top:4px;"><span class="txt-red">You:</span> <strong>Explosives</strong> (1CP), 6 D6 at a unit within 8", each 4+ = 1 mortal.</p>',
+    xrefs: ['attack-steps', 'shooting-details', 'los', 'cover', 'hidden', 'objectives', 'strat-smoke', 'strat-explosives']
+  },
+  {
+    id: 'crg', label: '4. CRG', name: 'Charge Phase', rr: '11.00',
+    steps: [
+      { k: '1. Declare', v: 'Unit within 12" of an enemy, not in combat, didn\'t advance or fall back.' },
+      { k: '2. Roll 2D6', v: 'That\'s the max distance. A 2 always fails.' },
+      { k: '3. Pick targets', v: 'Enemy units within 12" AND within the roll. Picked after rolling.' },
+      { k: '4. Move', v: 'Every model ends closer to a target. Must end in combat with ALL targets and no other enemy. Can\'t? No move.' },
+      { k: 'Success', v: 'The unit has Fights First until the end of the turn.' }
+    ],
+    strats: '<p><span class="txt-red">You:</span> <strong>Crushing Impact</strong> (1CP) after a monster/vehicle charges.</p><p style="margin-top:4px;"><strong>Opponent, at the end:</strong> <strong>Heroic Intervention</strong> (1CP, +1 for Into the Fray): charge your chargers or anyone within 6".</p>',
+    xrefs: ['strat-crushing', 'strat-heroic', 'ab-fights-first']
+  },
+  {
+    id: 'fgt', label: '5. FGT', name: 'Fight Phase', rr: '12.00',
+    steps: [
+      { k: '1. Pile in', v: 'Everyone, active player first. Up to 3" toward enemies. Optional.' },
+      { k: '2. Fight', v: 'Fights First units (all chargers) take turns, active player first. Then everyone else takes turns. Units no longer in combat do an overrun (pile in again, then attack).' },
+      { k: '3. Consolidate', v: 'Everyone, active player first. Up to 3". Stay in the fight, jump into a new fight, or grab an objective. Optional.' }
+    ],
+    strats: '<p><strong>Either player:</strong> <strong>Epic Challenge</strong> (1CP), a character\'s melee gets [PRECISION].</p><p style="margin-top:4px;"><strong>Opponent:</strong> <strong>Counteroffensive</strong> (2CP) after an enemy unit fights: fight next.</p>',
+    xrefs: ['fight-details', 'attack-steps', 'coherency', 'strat-epic', 'strat-counter', 'kw-precision']
+  },
+  {
+    id: 'eot', label: 'EOT', name: 'End of Turn', rr: '',
+    steps: [
+      { k: 'Coherency', v: 'Any unit not together (2" to one model, 9" to all)? Remove models until it is. Not "destroyed".' },
+      { k: 'Then', v: 'Rules first, then check the mission and score.' }
+    ],
+    strats: '<span class="txt-muted">None</span>',
+    xrefs: ['coherency', 'objectives']
+  }
 ];
 
-function renderAbilities(list) {
-  return list.map(a => `
-    <div class="ability-item">
-      <div class="ability-keyword"><span class="kw-bracket">[</span>${a.kw}<span class="kw-bracket">]</span></div>
-      <div class="ability-desc">${a.desc}</div>
+const STRATAGEMS = [
+  { id: 'strat-reroll', name: 'Command Re-roll', rr: '15.02', cp: '1', phase: 'Any', when: 'Any phase, after a roll for your unit', desc: 'Re-roll one die of an advance, charge, damage, hazard, hit, save, wound or number-of-attacks roll. Charges re-roll both dice.' },
+  { id: 'strat-overwatch', name: 'Fire Overwatch', rr: '15.08', cp: '1', phase: 'MOV', when: 'End of opponent\'s Movement phase', desc: 'One unit not in combat (not Titanic) shoots one visible enemy within 24". Only 6s hit, no re-rolls.' },
+  { id: 'strat-ingress', name: 'Rapid Ingress', rr: '15.07', cp: '1', phase: 'MOV', when: 'End of opponent\'s Movement phase', desc: 'One unit in reserves (not Aircraft) arrives now. Not in battle round 1.' },
+  { id: 'strat-smoke', name: 'Smokescreen', rr: '15.10', cp: '1', phase: 'SHT', when: 'Start of opponent\'s Shooting phase', desc: 'Your Smoke unit, and units hidden behind it, get cover this phase.' },
+  { id: 'strat-explosives', name: 'Explosives', rr: '15.05', cp: '1', phase: 'SHT', when: 'Your Shooting phase', desc: 'Explosives/Grenades unit (didn\'t advance, not in combat). Pick an enemy within 8" you can see. Roll 6 D6: each 4+ = 1 mortal wound.' },
+  { id: 'strat-crushing', name: 'Crushing Impact', rr: '15.06', cp: '1', phase: 'CRG', when: 'Your Charge phase, after a Monster/Vehicle charges', desc: 'Roll D6 equal to one model\'s Toughness. Each 1 = 1 mortal to you. Each 5+ = 1 mortal to them (max 6).' },
+  { id: 'strat-heroic', name: 'Heroic Intervention', rr: '15.11', cp: '1 (+1)', phase: 'CRG', when: 'End of opponent\'s Charge phase', desc: 'Unit not in combat, within 12" of enemies, charges. <strong>Leap to Defend:</strong> only at units that charged. <strong>Into the Fray (+1CP):</strong> roll capped at 6, any enemy within 6". Vehicles only if Character or Walker.' },
+  { id: 'strat-epic', name: 'Epic Challenge', rr: '15.03', cp: '1', phase: 'FGT', when: 'Fight phase, when your Character unit is picked to fight', desc: 'One Character\'s melee weapons get [PRECISION] this phase.' },
+  { id: 'strat-counter', name: 'Counteroffensive', rr: '15.12', cp: '2', phase: 'FGT', when: 'Opponent\'s Fight phase, after an enemy unit fights', desc: 'Your unit gets Fights First and must be the next unit you pick to fight.' },
+  { id: 'strat-insane', name: 'Insane Bravery', rr: '15.04', cp: '1', phase: 'CMD', when: 'Your Battle-shock step, before a roll', desc: 'That battle-shock roll passes. Once per battle.' }
+];
+
+const WEAPON_KEYWORDS = [
+  { group: 'More attacks', items: [
+    { id: 'kw-blast', name: '[BLAST] / [BLAST X]', rr: '24.05', desc: '+1 attack (or +X) for every 5 models in the target.' },
+    { id: 'kw-cleave', name: '[CLEAVE X]', rr: '24.06', desc: 'All attacks at one target? +X attacks for every 5 models in it.' },
+    { id: 'kw-rapid', name: '[RAPID FIRE X]', rr: '24.30', desc: '+X attacks if the target is within half range.' },
+    { id: 'kw-extra', name: '[EXTRA ATTACKS]', rr: '24.11', desc: 'Used on top of the model\'s normal melee weapon.' }
+  ]},
+  { group: 'Hitting', items: [
+    { id: 'kw-heavy', name: '[HEAVY]', rr: '24.16', desc: '+1 to the hit roll if not in combat, not set up this turn, and no model moved over 3".' },
+    { id: 'kw-torrent', name: '[TORRENT]', rr: '24.37', desc: 'Always hits. No hit roll.' },
+    { id: 'kw-sustained', name: '[SUSTAINED HITS X]', rr: '24.36', desc: 'A crit hit makes X extra hits.' },
+    { id: 'kw-lethal', name: '[LETHAL HITS]', rr: '24.23', desc: 'A crit hit can auto-wound (optional).' },
+    { id: 'kw-psychic', name: '[PSYCHIC]', rr: '24.29', desc: 'Ignore all changes to BS/WS and to the hit roll.' }
+  ]},
+  { group: 'Wounding', items: [
+    { id: 'kw-anti', name: '[ANTI-X Y+]', rr: '24.03', desc: 'Vs units with keyword X, an unmodified wound roll of Y+ is a crit wound.' },
+    { id: 'kw-lance', name: '[LANCE]', rr: '24.21', desc: '+1 to the wound roll if your unit charged this turn.' },
+    { id: 'kw-twin', name: '[TWIN-LINKED]', rr: '24.38', desc: 'Re-roll the wound roll.' },
+    { id: 'kw-devastating', name: '[DEVASTATING WOUNDS]', rr: '24.10', desc: 'A crit wound skips saves: mortal wounds equal to D, after normal damage. Can only kill 1 model per crit.' }
+  ]},
+  { group: 'Damage and targeting', items: [
+    { id: 'kw-melta', name: '[MELTA X]', rr: '24.25', desc: '+X damage if the target is within half range.' },
+    { id: 'kw-precision', name: '[PRECISION]', rr: '24.28', desc: 'You can make a visible character\'s group take hits first.' },
+    { id: 'kw-ignores-cover', name: '[IGNORES COVER]', rr: '24.18', desc: 'Target gets no cover. Does NOT cancel Stealth.' }
+  ]},
+  { group: 'Shooting types', items: [
+    { id: 'kw-assault', name: '[ASSAULT]', rr: '24.04', desc: 'Can shoot after advancing.' },
+    { id: 'kw-pistol', name: '[CLOSE-QUARTERS] = [PISTOL]', rr: '24.07, 24.27', desc: 'Same rule. Can shoot while in combat. Each model (not monsters/vehicles) uses these OR its other guns.' },
+    { id: 'kw-indirect', name: '[INDIRECT FIRE]', rr: '24.19', desc: 'Can shoot what it can\'t see. Target gets cover, 1 to 5 miss.' }
+  ]},
+  { group: 'Risk and limits', items: [
+    { id: 'kw-hazardous', name: '[HAZARDOUS]', rr: '24.15', desc: 'After attacking, 1 hazard roll per Hazardous weapon used. 1 or 2 = 1 mortal wound (3 if all monsters/vehicles).' },
+    { id: 'kw-oneshot', name: '[ONE SHOT]', rr: '24.26', desc: 'Can only be used once per battle.' }
+  ]}
+];
+
+const UNIT_ABILITIES = [
+  { group: 'Deploying', items: [
+    { id: 'ab-deepstrike', name: 'Deep Strike', rr: '24.09', desc: 'Arriving from reserves, set up anywhere more than <strong>8"</strong> from enemies, even in their deployment zone.' },
+    { id: 'ab-infiltrators', name: 'Infiltrators', rr: '24.20', desc: 'Deploy anywhere more than 8" from the enemy deployment zone and enemy units.' },
+    { id: 'ab-scouts', name: 'Scouts X"', rr: '24.31', desc: 'Before the battle, move up to X" and end more than 8" from enemies. Or set up from reserves in your zone.' }
+  ]},
+  { group: 'Staying alive', items: [
+    { id: 'ab-stealth', name: 'Stealth', rr: '24.33', desc: 'Always has cover vs shooting (BS 1 worse). Ignores Cover doesn\'t remove it.' },
+    { id: 'ab-loneop', name: 'Lone Operative', rr: '24.24', desc: 'Unless attached, can\'t be seen or hit by Indirect Fire from more than 12" away.' },
+    { id: 'ab-fnp', name: 'Feel No Pain X+', rr: '24.12', desc: 'Roll a D6 for each wound it would lose. X+ = that wound isn\'t lost. Works against mortal wounds too.' }
+  ]},
+  { group: 'Fighting', items: [
+    { id: 'ab-fights-first', name: 'Fights First', rr: '24.13', desc: 'Only if every model has it. Fights in the first round of picks.' },
+    { id: 'ab-leader', name: 'Leader / Support', rr: '24.22, 24.34', desc: 'Joins a bodyguard unit before the battle. Max 1 leader and 1 support per bodyguard.' },
+    { id: 'ab-deadly', name: 'Deadly Demise X', rr: '24.08', desc: 'When it dies, roll a D6. On a 6, every unit within 6" takes X mortal wounds.' },
+    { id: 'ab-damaged', name: 'Damaged X', rr: '24.39', desc: 'At X wounds left or fewer: −1 to its hit rolls.' }
+  ]},
+  { group: 'Big models', items: [
+    { id: 'ab-firingdeck', name: 'Firing Deck X', rr: '24.14', desc: 'Up to X passengers lend one gun each to the transport. Those units can\'t shoot this turn.' },
+    { id: 'ab-hover', name: 'Hover', rr: '24.17', desc: 'No −2" when it takes to the skies.' },
+    { id: 'ab-shw', name: 'Super-Heavy Walker', rr: '24.35', desc: 'Moves through models, even enemy monsters/vehicles (not enemy Titanic), and terrain 4" tall or less. Can gain Mobile for a move, but a 1 on a D6 after = D3 mortal wounds.' }
+  ]}
+];
+
+const DISPOSITIONS = ['Take and Hold', 'Purge the Foe', 'Disruption', 'Reconnaissance', 'Priority Assets'];
+
+// Helper to format timing tags in mission text
+function tRed(s) { return `<span class="tag tag-red">${s}</span>`; }
+function tInk(s) { return `<span class="tag tag-ink">${s}</span>`; }
+function tNeu(s) { return `<span class="tag tag-neutral">${s}</span>`; }
+function tGood(s) { return `<span class="tag tag-good">${s}</span>`; }
+
+const PRIMARY_MISSIONS = {
+  'Take and Hold': {
+    'Take and Hold': { name: 'Battlefield Dominance', action: false, lines: [
+      `${tInk('R1–2→EOT')} 2 if you hold more.`,
+      `${tInk('R2→CMD')} 3 per objective, +2 each (not home) if you hold your home.`
+    ]},
+    'Purge the Foe': { name: 'Immovable Object', action: false, lines: [
+      `${tRed('EOT')} 3 for a central.`,
+      `${tInk('R2→CMD')} 5 per non-home objective.`
+    ]},
+    'Disruption': { name: 'Determined Acquisition', action: false, lines: [
+      `Scoring changed in the Dec 2026 update: use your mission card.`
+    ]},
+    'Reconnaissance': { name: 'Purge and Secure', action: false, lines: [
+      `${tRed('EOT')} 3 for a kill on or from an objective.`,
+      `${tInk('R2→CMD')} 4 per non-home.`,
+      `${tInk('R2→EOT')} 3 for taking a new non-home.`
+    ]},
+    'Priority Assets': { name: 'Inescapable Dominion', action: false, lines: [
+      `${tRed('EOT')} 4 for 3+ objectives.`,
+      `${tInk('R2→CMD')} 5 for 2+, 4 for more than them.`,
+      `${tNeu('EOB')} 5 for their home.`
+    ]}
+  },
+  'Purge the Foe': {
+    'Take and Hold': { name: 'Unstoppable Force', action: false, lines: [
+      `${tRed('EOT')} 3 for a kill.`,
+      `${tInk('R2→CMD')} 4 per non-home.`,
+      `${tInk('R2→EOT')} 3 for taking a new non-home.`,
+      `${tNeu('EOB')} 5 for a central.`
+    ]},
+    'Purge the Foe': { name: 'Meatgrinder', action: false, lines: [
+      `${tRed('EOT')} 3 for a kill.`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tInk('R2→EOT')} 5 for out-killing their last turn, 5 for their home.`
+    ]},
+    'Disruption': { name: 'Punishment', action: false, lines: [
+      `${tRed('SOT')} condemn 1–3 enemies.`,
+      `${tRed('any EOT')} 5 if a condemned unit died.`,
+      `${tInk('R2→CMD')} 4 for a non-home, 5 for more than them.`,
+      `${tNeu('EOB')} 8 for their home.`
+    ]},
+    'Reconnaissance': { name: 'Consecrate', action: false, lines: [
+      `${tRed('EOT')} 3 for 1–2 consecrated, 6 for 3+.`,
+      `${tInk('R2→CMD')} 4 for a non-home, 4 for more than them.`,
+      `${tNeu('EOB')} 5 if their home is consecrated.`
+    ]},
+    'Priority Assets': { name: 'Destroyer\'s Wrath', action: false, lines: [
+      `${tRed('EOT')} 3 for a kill.`,
+      `${tInk('R2→CMD')} 4 for a non-home, 6 for more than them.`,
+      `${tInk('R2→EOT')} 4 for out-killing their last turn.`
+    ]}
+  },
+  'Disruption': {
+    'Take and Hold': { name: 'Death Trap', action: true, lines: [
+      `${tRed('SHT')} Booby Trap (non-home obj, or terrain outside your zone).`,
+      `${tRed('EOT')} 2 per area trapped (+3 if an objective), 3 for a kill in a trapped area.`,
+      `${tInk('R2→CMD')} 4 for a non-home.`
+    ]},
+    'Purge the Foe': { name: 'Delaying Action', action: false, lines: [
+      `${tRed('EOT')} 2 per kill.`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tInk('R2→EOT')} 3 for a central and an expansion.`
+    ]},
+    'Disruption': { name: 'Outmanoeuvre', action: false, lines: [
+      `${tRed('EOT')} 10 for their home.`,
+      `${tRed('R1 only→EOT')} 4 per non-home.`,
+      `${tInk('R2–3→CMD')} 5 per non-home.`,
+      `${tInk('R4→EOT')} 6 per non-home.`
+    ]},
+    'Reconnaissance': { name: 'Smoke and Mirrors', action: true, lines: [
+      `${tRed('SHT')} Decoy (non-home obj).`,
+      `${tRed('EOT')} 2 per decoy (+2 in their territory).`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tNeu('EOB')} 10 for 4+ decoys.`
+    ]},
+    'Priority Assets': { name: 'Locate and Deny', action: true, lines: [
+      `${tRed('SHT')} Sensor Sweep (central, 1/turn).`,
+      `${tRed('EOT')} 4 for killing a unit on an objective, 4 if one marker is left and only you are in its area.`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tNeu('EOB')} 5, last marker.`
+    ]}
+  },
+  'Reconnaissance': {
+    'Take and Hold': { name: 'Reconnaissance Sweep', action: false, lines: [
+      `${tRed('EOT')} 3 for units in 3 quarters, 6 for 4 (clear of the centre). 1 per kill.`,
+      `${tInk('R2→CMD')} 3 for a non-home.`
+    ]},
+    'Purge the Foe': { name: 'Triangulation', action: true, lines: [
+      `${tInk('R2→SHT')} Triangulate (non-home obj, 1/turn).`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tInk('R2→EOT')} 3/6/10 for 1/2/3+ triangulated.`,
+      `${tNeu('EOB')} 10 for 4+ objectives.`
+    ]},
+    'Disruption': { name: 'Surveil the Foe', action: true, lines: [
+      `${tRed('SHT')} Surveil (enemy within 18" you see).`,
+      `${tRed('EOT')} 4 if you surveilled one.`,
+      `${tInk('R2→CMD')} 4 for a non-home, 4 for more than them.`,
+      `${tInk('R2→EOT')} 5 if none of their markers are left.`
+    ]},
+    'Reconnaissance': { name: 'Gather Intel', action: true, lines: [
+      `${tInk('R2→SHT')} Extract Intelligence (non-home obj, no marker of yours).`,
+      `${tRed('R1 only→EOT')} 6 for a central.`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tInk('R2→EOT')} 7 per Extract Intelligence.`,
+      `${tNeu('EOB')} 5 for 3+ markers, 5 for one on their home.`
+    ]},
+    'Priority Assets': { name: 'Search and Scour', action: false, lines: [
+      `${tRed('EOT')} 3 for a central, 2 for killing a unit that started in terrain.`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tNeu('EOB')} 5 if no enemy is wholly in your territory.`
+    ]}
+  },
+  'Priority Assets': {
+    'Take and Hold': { name: 'Secure Asset', action: true, lines: [
+      `${tRed('SHT')} Secure Asset (non-home obj, 1/turn).`,
+      `${tRed('EOT')} 4 for Secure Asset, 2 for killing a unit that started on a central.`,
+      `${tInk('R2→CMD')} 4 for a non-home, 4 for 3+ objectives.`
+    ]},
+    'Purge the Foe': { name: 'Vital Link', action: true, lines: [
+      `${tRed('SHT')} Maintain Control (central, 1/turn).`,
+      `${tRed('EOT')} 2 for a central, +1 per marker on it.`,
+      `${tInk('R2→CMD')} 4 for a non-home, +4 if it's a central.`,
+      `${tNeu('EOB')} 10 for their home.`
+    ]},
+    'Disruption': { name: 'Extract Relic', action: true, lines: [
+      `${tRed('SHT')} Sensor Sweep (central, 1/turn).`,
+      `${tRed('EOT')} 4 for a Sensor Sweep, 3 for killing a unit on an objective, 4 if one enemy marker is left and only you are in its area.`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tNeu('EOB')} 5, last marker.`
+    ]},
+    'Reconnaissance': { name: 'Vanguard Operation', action: true, lines: [
+      `${tRed('SHT')} Vanguard Op (terrain in their half, 1/turn).`,
+      `${tRed('EOT')} 4 if done (no enemies there), 2 for a kill.`,
+      `${tInk('R2→CMD')} 4 for a non-home.`,
+      `${tNeu('EOB')} 10 for their home.`
+    ]},
+    'Priority Assets': { name: 'Sabotage', action: true, lines: [
+      `${tRed('SHT')} Sabotage (non-home obj).`,
+      `${tRed('EOT')} 3 per sabotage (+2 in their territory).`,
+      `${tInk('R2→CMD')} 4 for a non-home.`
+    ]}
+  }
+};
+
+const SECONDARIES = [
+  { name: 'A Grievous Blow', fixed: true, action: false, text: `${tRed('any EOT')} per kill of a 13+ model unit: 4 fixed, 5 tactical (max 5).` },
+  { name: 'Assassination', fixed: true, action: false, text: `${tRed('any EOT')} Fixed: 3 per Character killed, +1 if W4+. Tactical: 5 if any died (or all are dead).` },
+  { name: 'Bring It Down', fixed: true, action: false, text: `${tRed('any EOT')} per W10+ model killed: 4 fixed, 5 tactical (max 5).` },
+  { name: 'Engage on All Fronts', fixed: true, action: false, text: `${tRed('EOT')} units in 3 quarters (clear of the centre): 2 fixed, 3 tactical. 4 quarters: 4 fixed, 5 tactical.` },
+  { name: 'Cleanse', fixed: false, action: true, text: `${tRed('SHT')} Cleanse a non-home objective.<br>${tRed('EOT')} 2 for one, 5 for 2+.` },
+  { name: 'Plunder', fixed: false, action: true, text: `${tRed('SHT')} Plunder a terrain area outside your territory.<br>${tRed('EOT')} 5 if you did.` },
+  { name: 'A Tempting Target', fixed: false, action: false, text: `Opponent picks an objective in No Man's Land.<br>${tRed('EOT')} 5 if you hold it.` },
+  { name: 'Beacon', fixed: false, action: false, text: `Pick a beacon unit when drawn.<br>${tRed('opp EOT')} 3 if it's out of your deployment zone, 5 if out of your territory.` },
+  { name: 'Behind Enemy Lines', fixed: false, action: false, text: `${tRed('EOT')} 3 per unit wholly in their deployment zone (max 5).` },
+  { name: 'Burden of Trust', fixed: false, action: false, text: `Guard objectives with units at the start of your turn.<br>${tRed('opp EOT')} 2 per guarded objective (max 5).` },
+  { name: 'Centre Ground', fixed: false, action: false, text: `${tRed('EOT')} a unit within 3" of the centre: 3 if no enemy within 3", 5 if none within 6".` },
+  { name: 'Defend Stronghold', fixed: false, action: false, text: `${tInk('R2→opp EOT')} 3 if you hold your home, +2 if no enemy is in your deployment zone.` },
+  { name: 'Display of Might', fixed: false, action: false, text: `More units than them wholly in No Man's Land: ${tRed('EOT')} 2, ${tRed('opp EOT')} 5.` },
+  { name: 'Forward Position', fixed: false, action: false, text: `${tRed('EOT')} 5 for their home and/or every expansion.` },
+  { name: 'No Prisoners', fixed: false, action: false, text: `${tRed('any EOT')} 2 per kill (max 5).` },
+  { name: 'Outflank', fixed: false, action: false, text: `${tRed('EOT')} 3 for a unit within 6" of an edge, outside your territory. 5 for units on opposite edges.` },
+  { name: 'Overwhelming Force', fixed: false, action: false, text: `${tRed('any EOT')} 3 per kill of a unit that started on an objective (max 5).` },
+  { name: 'Secure No Man\'s Land', fixed: false, action: false, text: `${tRed('EOT')} 5 for 2+ objectives in No Man's Land.` }
+];
+
+const GLOSSARY = [
+  ['M', 'Move (inches)'],
+  ['T', 'Toughness'],
+  ['Sv', 'Save'],
+  ['W', 'Wounds'],
+  ['Ld', 'Leadership'],
+  ['OC', 'Objective Control'],
+  ['BS / WS', 'Ballistic / Weapon Skill: the roll you need to hit'],
+  ['A', 'Attacks'],
+  ['S', 'Strength'],
+  ['AP', 'Armour Penetration: makes their save harder'],
+  ['D', 'Damage'],
+  ['4++', 'Invulnerable save (ignores AP)'],
+  ['D6 / 2D6', 'One / two six-sided dice'],
+  ['CP', 'Command Points'],
+  ['VP', 'Victory Points'],
+  ['Mortal', 'Lose 1 wound, no save']
+];
+
+/* ==========================================================================
+   CROSS-REFERENCE REGISTRY (FOR QUICK-PEEK BOTTOM SHEET & GLOBAL SEARCH)
+   ========================================================================== */
+const XREF_DB = {
+  'battleshock': {
+    title: 'Battle-shock', rr: '08.03', cat: 'Field',
+    html: `<p>In your Command phase, test every unit that is battle-shocked or at half strength or less. Roll 2D6; matching or beating its Ld (e.g. 7+) passes.</p>
+      <div class="note-box"><strong>While battle-shocked:</strong><br>• OC becomes "—" (can't hold objectives).<br>• Your stratagems can't target it.<br>• Can't start or finish actions.<br>• Falling back = Desperate Escape.</div>`
+  },
+  'moving': {
+    title: 'Moving & Desperate Escape', rr: '09.05–09.07', cat: 'Field',
+    html: `<table class="data-table"><tr><th>Move</th><th>Up to</th><th>Then this turn</th></tr>
+      <tr><td><strong>Normal</strong></td><td>M</td><td>Ends out of combat</td></tr>
+      <tr><td><strong>Advance</strong></td><td>M + D6</td><td>No charge, no actions, Assault guns only</td></tr>
+      <tr><td><strong>Fall back</strong></td><td>M</td><td>No shooting, charging or actions</td></tr></table>
+      <p style="margin-top:8px;">A unit that falls back while battle-shocked makes a <strong>Desperate Escape</strong>: hazard roll per model, it can move through enemies, then it takes a battle-shock roll if it wasn't already battle-shocked. Otherwise it's an <strong>Ordered Retreat</strong>.</p>
+      <p style="margin-top:6px;"><strong>Monsters/Vehicles</strong> can move through models (not enemy monsters/vehicles) on a normal or advance move.</p>`
+  },
+  'transports': {
+    title: 'Transports', rr: '18.00', cat: 'Field',
+    html: `<p><strong>Start inside</strong> if there's room. Dedicated Transports must start with a unit inside, or they're removed.</p>
+      <p style="margin-top:6px;"><strong>Get in:</strong> after a normal, advance or fall back move, if every model is within 3".</p>
+      <p style="margin-top:6px;"><strong>Get out</strong> (your Movement phase; transport didn't advance or fall back; you didn't get in this phase). Use the first that fits:</p>
+      <div class="note-box"><strong>Rapid:</strong> Transport moved. Within 3". Can't charge.<br><strong>Tactical:</strong> Transport stayed still or hasn't moved yet. Within 3", then make a normal or advance move.<br><strong>Combat:</strong> Anything else. Within 6" (can be in combat with enemies the transport is fighting). Hazard roll per model, battle-shocked, can't charge.</div>
+      <p style="margin-top:6px;"><strong>Transport destroyed:</strong> everyone inside gets out, each model within 3" of the transport where possible (6" max). Hazard roll per model, battle-shocked, can't charge.</p>`
+  },
+  'reserves': {
+    title: 'Reserves & Deep Strike', rr: '20.00, 24.09', cat: 'Field',
+    html: `<p>Up to half your points can start in strategic reserves.</p>
+      <p style="margin-top:5px;">From round 2 they arrive with an <strong>Ingress</strong> move: within 6" of a battlefield edge and more than 8" from enemies. Before round 3, not in the enemy deployment zone.</p>
+      <p style="margin-top:5px;"><strong>Deep Strike</strong> units can instead go anywhere more than 8" from enemies.</p>
+      <p style="margin-top:5px;">Once a unit arrives it can't move again until the next Charge phase, but it can still charge.</p>
+      <p style="margin-top:6px;" class="txt-red">Anything not on the table by the end of round 3 is destroyed, and so is anything still in reserves when the battle ends.</p>`
+  },
+  'objectives': {
+    title: 'Objectives & Actions', rr: '14.00, 16.01', cat: 'Field',
+    html: `<p><strong>In range:</strong> within 3" across and 5" up of a marker. Terrain objective: inside that terrain area.</p>
+      <p style="margin-top:5px;"><strong>Control:</strong> at the end of every phase and turn, add up the OC of your models in range. Most wins. Tie = nobody.</p>
+      <p style="margin-top:5px;"><strong>Secured:</strong> stays yours until they have more OC at the end of a phase.</p>
+      <div class="note-box"><strong>Actions can't start if:</strong> battle-shocked, OC 0, in combat, advanced or fell back, or already started one this turn.<br><strong>After starting:</strong> no shooting or charging this turn. Moving (except pile in or consolidate) cancels it.</div>`
+  },
+  'hidden': {
+    title: 'Hidden', rr: '13.09', cat: 'Field',
+    html: `<p>They can't shoot you at all unless they're close.</p>
+      <p style="margin-top:6px;"><strong>You are hidden if ALL are true:</strong><br>
+      <span class="txt-red">✓</span> Infantry, Beasts or Swarm<br>
+      <span class="txt-red">✓</span> Inside a terrain area with walls, ruins or woods (craters alone don't count)<br>
+      <span class="txt-red">✓</span> Your unit didn't shoot this turn or last turn (turn 1 counts as not shot)</p>
+      <div class="grid-2" style="margin-top:8px;">
+        <div class="mini-box"><span class="txt-red" style="font-size:18px;">15"</span><br>Enemies further than this can't see you</div>
+        <div class="mini-box"><span class="txt-red" style="font-size:18px;">12"</span><br><strong>Gone to Ground:</strong> also behind a building or ruin wall</div>
+      </div>`
+  },
+  'cover': {
+    title: 'Cover', rr: '13.08', cat: 'Field',
+    html: `<p>They can shoot you, but their <strong>BS gets 1 worse</strong> (3+ becomes 4+).</p>
+      <p style="margin-top:6px;"><strong>Cover</strong> only if EVERY model is infantry/beast/swarm in terrain, or partly blocked by terrain. Ignores Cover cancels it, but not Stealth.</p>
+      <p style="margin-top:6px;"><strong>Cover changes BS, not the roll.</strong> It stacks with −1 to hit roll effects, so a 3+ shooter could need 5+.</p>`
+  },
+  'los': {
+    title: 'Line of Sight (Check in Order)', rr: '06.01, 13.07', cat: 'Field',
+    html: `<div class="step-list">
+      <div class="step-row"><div class="step-num">1</div><div><strong>Draw the line.</strong> A thin line from any part of the shooter to any part of the target. Models in both units don't block it.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div><strong>Blocking terrain.</strong> You can't see through a terrain area with walls, ruins or woods. You CAN see into or out of the one you're standing in.</div></div>
+      <div class="step-row"><div class="step-num">3</div><div><strong>Solid walls.</strong> Buildings and ruins block sight through low doors, windows and holes (3" or lower).</div></div>
+      <div class="step-row"><div class="step-num">4</div><div><strong>Hidden.</strong> If the model is hidden, only enemies within 15" (12" if Gone to Ground) can see it.</div></div>
+      </div>`
+  },
+  'coherency': {
+    title: 'Unit Coherency', rr: '03.03', cat: 'Combat',
+    html: `<p><span class="txt-red" style="font-size:16px;">2"</span> each model within 2" of at least one other model in its unit, <strong>AND</strong> <span class="txt-red" style="font-size:16px;">9"</span> within 9" of every other model.</p>
+      <p style="margin-top:6px;"><strong>Moving:</strong> every move (including pile in and consolidate) must end with the unit together.</p>
+      <p style="margin-top:6px;"><strong>Broken at end of turn?</strong> Remove models until it's together. These don't count as "destroyed" (no death triggers).</p>`
+  },
+  'attack-steps': {
+    title: 'Attack Sequence (4 Steps)', rr: '05.01–05.04', cat: 'Combat',
+    html: `<p>Roll all the same attacks together (same BS/WS, S, AP, D and rules):</p>
+      <div class="step-list" style="margin-top:6px;">
+      <div class="step-row"><div class="step-num">1</div><div><strong>Hit (05.01):</strong> 1 misses, 6 = crit hit. Cover = BS 1 worse; Plunging = BS 1 better; Heavy (moved ≤3") = +1 to roll.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div><strong>Wound (05.02):</strong> S vs T: Double+ = 2+, Bigger = 3+, Same = 4+, Smaller = 5+, Half or less = 6+. 1 fails, 6 = crit wound.</div></div>
+      <div class="step-row"><div class="step-num">3</div><div><strong>Save (05.03):</strong> Split into groups (hurt first, characters last). Roll all saves at once, sort lowest to highest.</div></div>
+      <div class="step-row"><div class="step-num">4</div><div><strong>Damage (05.04):</strong> Lowest die first. 1 fails; meets invuln or (die − AP) meets save = safe. Fail = lose D wounds. Mortal wounds after normal damage.</div></div>
+      </div>`
+  },
+  'shooting-details': {
+    title: 'Shooting Phase Details', rr: '10.00', cat: 'Combat',
+    html: `<p><strong>1. Pick a unit (10.02):</strong> Resolve ALL its attacks before picking the next. After shooting, can't start an action this phase. Shooting (even Overwatch) turns Hidden off this turn and next.</p>
+      <p style="margin-top:6px;"><strong>2. Target (04.02, 06.01):</strong> Visible = any part of 1 model. Enemies in combat can't be shot, except monsters & vehicles (−1 to hit, no [BLAST]).</p>
+      <p style="margin-top:6px;"><strong>Weapons:</strong> Each model fires all ranged weapons. Split fire allowed per weapon if visible & in range.</p>`
+  },
+  'fight-details': {
+    title: 'Fight Phase Details', rr: '12.00', cat: 'Combat',
+    html: `<p><strong>1. Pile in (12.02):</strong> Up to 3" optional, toward who you're fighting (or any enemy within 5" if not in combat). Touching models stay put. Must end in combat.</p>
+      <p style="margin-top:6px;"><strong>2. Fight (12.04):</strong> Fights First (chargers) alternate, active player first. Then everyone else. <strong>Overrun:</strong> target died? Pile in again, then attack.</p>
+      <p style="margin-top:6px;"><strong>3. Consolidate (12.07):</strong> Up to 3" optional, use FIRST that fits: 1. Stay in fight, 2. Jump into new fight (within 3"; they fight you now if they haven't), 3. Grab objective (within 3", no enemy).</p>`
+  },
+  'hazard': {
+    title: 'Hazard Roll', rr: '24.15', cat: 'Combat',
+    html: `<p>A hazard roll fails on a <strong>1 or 2</strong> and costs <strong>1 mortal wound</strong> (<strong>3</strong> for monsters and vehicles).</p>`
+  }
+};
+
+// Populate XREF_DB with all Stratagems, Weapon Keywords, and Unit Abilities
+STRATAGEMS.forEach(s => {
+  XREF_DB[s.id] = {
+    title: `${s.name} (${s.cp} CP)`, rr: s.rr, cat: 'Stratagem',
+    html: `<p><span class="tag tag-red">${s.cp} CP</span> <span class="tag tag-ink">${s.phase}</span></p>
+      <p style="margin-top:6px;"><strong>When:</strong> ${s.when}</p>
+      <p style="margin-top:6px;">${s.desc}</p>`
+  };
+});
+WEAPON_KEYWORDS.forEach(g => g.items.forEach(k => {
+  XREF_DB[k.id] = { title: k.name, rr: k.rr, cat: 'Weapon Keyword', html: `<p>${k.desc}</p>` };
+}));
+UNIT_ABILITIES.forEach(g => g.items.forEach(a => {
+  XREF_DB[a.id] = { title: a.name, rr: a.rr, cat: 'Unit Ability', html: `<p>${a.desc}</p>` };
+}));
+
+/* ==========================================================================
+   STATE MANAGEMENT
+   ========================================================================== */
+const state = {
+  tab: 'turn',
+  phase: 'cmd',
+  combatSub: 'attacking',
+  fieldSub: 'los',
+  missionSub: 'primary',
+  secFilter: 'all',
+  refSub: 'strats',
+  stratFilter: 'All',
+  myDisp: localStorage.getItem('wh40k_myDisp') || 'Take and Hold',
+  oppDisp: localStorage.getItem('wh40k_oppDisp') || 'Purge the Foe',
+  woundS: 4,
+  woundT: 4
+};
+
+// Theme initialization
+function initTheme() {
+  const saved = localStorage.getItem('wh40k_theme');
+  const theme = saved || 'parchment';
+  applyTheme(theme);
+}
+function applyTheme(theme) {
+  if (theme === 'parchment') {
+    document.documentElement.setAttribute('data-theme', 'parchment');
+    document.getElementById('meta-theme-color').setAttribute('content', '#EFE7DA');
+    document.getElementById('theme-icon-sun').classList.add('hidden');
+    document.getElementById('theme-icon-moon').classList.remove('hidden');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    document.getElementById('meta-theme-color').setAttribute('content', '#121110');
+    document.getElementById('theme-icon-sun').classList.remove('hidden');
+    document.getElementById('theme-icon-moon').classList.add('hidden');
+  }
+  localStorage.setItem('wh40k_theme', theme);
+}
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const isParchment = document.documentElement.getAttribute('data-theme') === 'parchment';
+  applyTheme(isParchment ? 'dark' : 'parchment');
+});
+
+/* ==========================================================================
+   QUICK-PEEK BOTTOM SHEET
+   ========================================================================== */
+const sheetBackdrop = document.getElementById('sheet-backdrop');
+const sheetTitle = document.getElementById('sheet-title');
+const sheetRr = document.getElementById('sheet-rr');
+const sheetBody = document.getElementById('sheet-body');
+
+function openSheet(xrefId) {
+  const item = XREF_DB[xrefId];
+  if (!item) return;
+  sheetTitle.textContent = item.title;
+  if (item.rr) {
+    sheetRr.textContent = item.rr;
+    sheetRr.classList.remove('hidden');
+  } else {
+    sheetRr.classList.add('hidden');
+  }
+  sheetBody.innerHTML = item.html;
+  sheetBackdrop.classList.add('open');
+}
+function closeSheet() {
+  sheetBackdrop.classList.remove('open');
+}
+document.getElementById('sheet-close').addEventListener('click', closeSheet);
+sheetBackdrop.addEventListener('click', (e) => {
+  if (e.target === sheetBackdrop) closeSheet();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSheet();
+});
+
+function xrefChip(id, label) {
+  return `<button class="xref" data-xref="${id}">${label}</button>`;
+}
+
+/* ==========================================================================
+   TAB RENDERERS
+   ========================================================================== */
+const mainEl = document.getElementById('main-content');
+
+function render() {
+  if (state.tab === 'turn') renderTurn();
+  else if (state.tab === 'combat') renderCombat();
+  else if (state.tab === 'field') renderField();
+  else if (state.tab === 'missions') renderMissions();
+  else if (state.tab === 'ref') renderRef();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+/* --- TAB 1: TURN --- */
+function renderTurn() {
+  const idx = PHASES.findIndex(p => p.id === state.phase);
+  const p = PHASES[idx] || PHASES[0];
+
+  const pillsHtml = PHASES.map(ph => `
+    <button class="pill ${ph.id === state.phase ? 'active' : ''}" data-phase="${ph.id}">${ph.label}</button>
+  `).join('');
+
+  const stepsHtml = p.steps.map(s => `
+    <div style="margin-bottom:10px;">
+      <div style="font-weight:700;color:var(--accent);margin-bottom:2px;">${s.k}</div>
+      <div>${s.v}</div>
     </div>
   `).join('');
+
+  const xrefsHtml = p.xrefs.length ? `
+    <div class="xref-row">
+      ${p.xrefs.map(id => xrefChip(id, XREF_DB[id]?.title || id)).join('')}
+    </div>` : '';
+
+  mainEl.innerHTML = `
+    <div class="round-strip">
+      <span class="round-chip">Start of round</span>
+      <span class="txt-red">→</span>
+      <span class="round-chip p1">1st Player</span>
+      <span class="txt-red">→</span>
+      <span class="round-chip p2">2nd Player</span>
+      <span class="txt-red">→</span>
+      <span class="round-chip">End: rules, then score</span>
+    </div>
+    <div class="sub-pills">${pillsHtml}</div>
+    <div class="card card-accent">
+      <div class="card-head">
+        <div class="card-title card-title-red">${p.name}</div>
+        ${p.rr ? `<span class="rr">${p.rr}</span>` : ''}
+      </div>
+      ${stepsHtml}
+      ${xrefsHtml}
+    </div>
+    <div class="card card-ink">
+      <div class="card-head">
+        <div class="card-title">Stratagems &amp; Reactions</div>
+      </div>
+      ${p.strats}
+    </div>
+    <div class="phase-nav">
+      <button class="phase-nav-btn" data-phase-nav="${idx > 0 ? PHASES[idx - 1].id : ''}" ${idx === 0 ? 'disabled' : ''}>← ${idx > 0 ? PHASES[idx - 1].label : 'Start'}</button>
+      <button class="phase-nav-btn primary" data-phase-nav="${idx < PHASES.length - 1 ? PHASES[idx + 1].id : ''}" ${idx === PHASES.length - 1 ? 'disabled' : ''}>${idx < PHASES.length - 1 ? PHASES[idx + 1].label : 'End'} →</button>
+    </div>
+    <div class="note-box" style="margin-top:12px;font-size:12.5px;color:var(--text-muted);">
+      Check objective control at the end of each phase and turn. Whoever owns the unit moving, shooting or fighting counts as the active player.
+    </div>
+  `;
 }
 
-function filterAbilities() {
-  const q = document.getElementById('ability-search').value.toLowerCase();
-  const filtered = q ? ABILITIES.filter(a => a.kw.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)) : ABILITIES;
-  document.getElementById('ability-list').innerHTML = renderAbilities(filtered);
+/* --- TAB 2: COMBAT --- */
+function calcWoundRoll(s, t) {
+  if (s >= t * 2) return '2+';
+  if (s > t) return '3+';
+  if (s === t) return '4+';
+  if (s * 2 <= t) return '6+';
+  return '5+';
 }
 
-function filterDrawerAbilities() {
-  const q = document.getElementById('drawer-ability-search').value.toLowerCase();
-  const filtered = q ? ABILITIES.filter(a => a.kw.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)) : ABILITIES;
-  document.getElementById('drawer-ability-list').innerHTML = renderAbilities(filtered);
-}
+function renderCombat() {
+  const subs = [
+    ['attacking', 'Attacking'],
+    ['shootfight', 'Shoot & Fight'],
+    ['keywords', 'Weapon Keywords']
+  ];
+  let html = `<div class="sub-pills">${subs.map(([id, lbl]) => `<button class="pill ${state.combatSub === id ? 'active' : ''}" data-combat-sub="${id}">${lbl}</button>`).join('')}</div>`;
 
-document.getElementById('ability-list').innerHTML = renderAbilities(ABILITIES);
-document.getElementById('drawer-ability-list').innerHTML = renderAbilities(ABILITIES);
+  if (state.combatSub === 'attacking') {
+    html += `
+      <p class="section-sub">Roll all the same attacks together (same BS/WS, S, AP, D and rules). Four steps, in order.</p>
+      <div class="card card-accent">
+        <div class="card-head"><div class="card-title card-title-red">1. Hit <span class="txt-muted" style="font-size:13px;font-family:var(--font-sans);font-weight:400;">— Attacker rolls</span></div><span class="rr">05.01</span></div>
+        <div class="kv-row"><span><strong>1</strong></span><span>Always a miss</span></div>
+        <div class="kv-row"><span class="txt-red">6 (Crit hit)</span><span>Still a hit; triggers Sustained / Lethal Hits</span></div>
+        <div class="kv-row"><span><strong>BS/WS+</strong></span><span>Hit</span></div>
+        <div class="note-box">
+          <strong>Change the BS (number you need):</strong><br>
+          Target in cover: <span class="txt-red">BS 1 worse (3+ → 4+)</span><br>
+          You're up high (Plunging): <span class="txt-good">BS 1 better (3+ → 2+)</span><br>
+          <strong>Change the dice roll:</strong> Heavy, moved 3" or less: <span class="txt-good">+1 to roll</span><br>
+          <span class="txt-muted" style="font-size:12.5px;"><em>These are separate, so they stack. A BS change is not a −1 to the roll.</em></span>
+        </div>
+        <p style="margin-top:8px;font-size:13.5px;"><strong>Special:</strong> Psychic attacks ignore both kinds. Overwatch: <span class="txt-red">6s only</span>.</p>
+        <p style="margin-top:4px;font-size:13px;color:var(--text-muted);"><strong>Indirect Fire:</strong> target gets cover, no re-rolls, 1–5 miss (only 1–3 miss if you didn't move and a friend can see the target).</p>
+      </div>
 
-const STRAT_SUMMARY_HTML = `
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Command Re-Roll</div><div class="strat-cost">1CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-both">Either</span> Any phase, just after a roll</div>
-    <p>Re-roll one die (charge = full re-roll).</p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Epic Challenge</div><div class="strat-cost">1CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-your">Yours</span> Fight phase, CHARACTER selected</div>
-    <p>One CHARACTER model's melee weapons gain [PRECISION] until end of phase.</p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Insane Bravery</div><div class="strat-cost">1CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-your">Yours</span> Battle-Shock step</div>
-    <p>Auto-pass one battle-shock roll. <em>Once per battle.</em></p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Explosives</div><div class="strat-cost">1CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-your">Yours</span> Shooting phase</div>
-    <p>EXPLOSIVES/GRENADES unit: roll 6D6 vs enemy within 8", each 4+ = 1 MW.</p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Crushing Impact</div><div class="strat-cost">1CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-your">Yours</span> Charge phase</div>
-    <p>After MONSTER/VEHICLE charges: roll D6s = T; each 5+ = 1 MW on enemy (max 6).</p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Rapid Ingress</div><div class="strat-cost">1CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-opp">Theirs</span> End of their Movement phase</div>
-    <p>Unit in Strategic Reserves makes an ingress move.</p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Fire Overwatch</div><div class="strat-cost">1CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-opp">Theirs</span> End of their Movement phase</div>
-    <p>Snap shoot at visible enemy within 24". Hits on unmodified 6 only.</p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Smokescreen</div><div class="strat-cost">1CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-opp">Theirs</span> Start of their Shooting phase</div>
-    <p>SMOKE unit grants BoC to itself and units obscured by it until end of phase.</p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Heroic Intervention</div><div class="strat-cost">1–2CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-opp">Theirs</span> End of their Charge phase</div>
-    <p><strong>Leap to Defend (1CP):</strong> charge units that charged this phase. <strong>Into the Fray (2CP):</strong> charge any enemy within 6"; result over 6 becomes 6.</p>
-  </div>
-  <div class="strat-card">
-    <div class="strat-header"><div class="strat-name">Counteroffensive</div><div class="strat-cost">2CP</div></div>
-    <div class="strat-timing"><span class="turn-badge turn-opp">Theirs</span> Their Fight phase, after enemy attacks</div>
-    <p>One eligible friendly unit gains Fights First and must fight next.</p>
-  </div>
-`;
+      <div class="card card-accent">
+        <div class="card-head"><div class="card-title card-title-red">2. Wound <span class="txt-muted" style="font-size:13px;font-family:var(--font-sans);font-weight:400;">— Attacker rolls</span></div><span class="rr">05.02</span></div>
+        <div class="kv-row"><span>Strength <strong>double or more</strong></span><span class="txt-red" style="font-size:16px;">2+</span></div>
+        <div class="kv-row"><span>Strength <strong>bigger</strong></span><span class="txt-red" style="font-size:16px;">3+</span></div>
+        <div class="kv-row"><span>Strength <strong>same</strong></span><span class="txt-red" style="font-size:16px;">4+</span></div>
+        <div class="kv-row"><span>Strength <strong>smaller</strong></span><span class="txt-red" style="font-size:16px;">5+</span></div>
+        <div class="kv-row"><span>Strength <strong>half or less</strong></span><span class="txt-red" style="font-size:16px;">6+</span></div>
+        <p style="margin-top:6px;font-size:13.5px;">A <strong>1</strong> always fails. A <strong>6</strong> is a crit wound (can set off Devastating Wounds).</p>
+        <div class="wound-calc">
+          <div class="stepper">
+            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">S</span>
+            <button class="stepper-btn" data-wcalc="s-">-</button>
+            <span class="stepper-val" id="wc-s">${state.woundS}</span>
+            <button class="stepper-btn" data-wcalc="s+">+</button>
+          </div>
+          <div class="stepper">
+            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">T</span>
+            <button class="stepper-btn" data-wcalc="t-">-</button>
+            <span class="stepper-val" id="wc-t">${state.woundT}</span>
+            <button class="stepper-btn" data-wcalc="t+">+</button>
+          </div>
+          <div class="wound-res" id="wc-res">${calcWoundRoll(state.woundS, state.woundT)}</div>
+        </div>
+      </div>
 
-document.getElementById('drawer-strat-content').innerHTML = STRAT_SUMMARY_HTML;
+      <div class="card card-ink">
+        <div class="card-head"><div class="card-title">3. Save <span class="txt-muted" style="font-size:13px;font-family:var(--font-sans);font-weight:400;">— Defender rolls</span></div><span class="rr">05.03</span></div>
+        <div class="step-list">
+          <div class="step-row"><div class="step-num">1</div><div><strong>Split into groups.</strong> Each character is its own group. Other models with the same wounds and saves share one.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div><strong>Pick the order groups get hit.</strong> Groups with hurt models go first. Characters always go last.</div></div>
+          <div class="step-row"><div class="step-num">3</div><div><strong>Roll all saves at once.</strong> Sort them lowest to highest.</div></div>
+        </div>
+        <div class="note-box">
+          <strong>Example (squad with a leader):</strong><br>
+          <span class="txt-red">1st</span> Troopers ×5 (1W · 4+) &nbsp;|&nbsp; <span class="txt-red">2nd</span> Heavy gunner (2W · 4+) &nbsp;|&nbsp; <strong>Last</strong> Leader (4W · 3+/4++)<br>
+          <span style="font-size:12.5px;">Hit with AP −1: vs 4+ troopers, 1–4 fail and 5–6 save. Lowest dice kill troopers first. Gunner already hurt? It must go 1st. <em>Roll even if some models can't pass; others might.</em></span>
+        </div>
+      </div>
 
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  const el = document.getElementById(id);
-  el.classList.add('active');
-  window.scrollTo(0, 0);
-  const isPhase = id.startsWith('screen-phase-');
-  document.getElementById('phase-bar').classList.toggle('visible', isPhase);
-  if (isPhase) {
-    const idx = parseInt(id.replace('screen-phase-', ''));
-    currentPhaseIndex = idx;
-    updatePhaseBar(idx);
+      <div class="card card-ink">
+        <div class="card-head"><div class="card-title">4. Damage <span class="txt-muted" style="font-size:13px;font-family:var(--font-sans);font-weight:400;">— Lowest die first</span></div><span class="rr">05.04</span></div>
+        <p style="margin-bottom:6px;">Each die goes to the first group. Pick a hurt model if there is one.</p>
+        <div class="kv-row"><span>Rolled a 1</span><span class="txt-red">Fails</span></div>
+        <div class="kv-row"><span>Meets invuln (AP ignored)</span><span class="txt-good">Safe</span></div>
+        <div class="kv-row"><span>Die minus AP meets save</span><span class="txt-good">Safe</span></div>
+        <div class="kv-row"><span>Anything else</span><span class="txt-red">Fails</span></div>
+        <p style="margin-top:6px;">Fail = lose D wounds. Group dead? Next group. <strong>Mortal wounds:</strong> after normal damage, 1 wound each, characters last.</p>
+        <div class="note-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Feel No Pain X+</strong><span class="rr">24.12</span></div>
+          After a save fails, roll 1 D6 per wound the model would lose. X+ = wound ignored. Works vs mortal wounds too. <span class="txt-muted"><em>(Ex: D3 hit, FNP 5+, roll 2,5,6 → 1 wound lost.)</em></span>
+        </div>
+        <p style="margin-top:6px;font-size:13px;color:var(--text-muted);"><em>Tip: Your worst dice land on your first group, so put the toughest group first if you get the choice.</em></p>
+      </div>
+
+      <div class="section-title">Crit Lanes <span class="rr">24.10, 24.23, 24.36</span></div>
+      <div class="card">
+        <p style="margin-bottom:8px;"><span class="tag tag-red">6 to Hit + Sustained Hits X</span> → Adds X extra hits → <strong>Wound roll</strong> (roll for every hit, extra hits too).</p>
+        <p style="margin-bottom:8px;"><span class="tag tag-red">6 to Hit + Lethal Hits</span> → Auto-wounds → <em>skips wound roll</em> → <strong>Straight to saves</strong> (optional: roll wound anyway to try for a 6).</p>
+        <p><span class="tag tag-red">6 to Wound + Devastating Wounds</span> → Turns into mortal wounds → <em>skips saves</em> → <strong>Mortal wounds</strong> (done after normal damage).</p>
+      </div>
+
+      <div class="note-box" style="font-size:13px;">
+        Re-rolls happen before modifiers, and no die is re-rolled twice. Re-rolling a multi-die roll (like 2D6 charge) re-rolls all of them. Rules that reduce damage to 0 happen after saves. A <strong>hazard roll</strong> fails on 1–2 and costs 1 mortal wound (3 for monsters/vehicles). Psychic attacks ignore every change to BS/WS and to the hit roll.
+      </div>
+    `;
+  } else if (state.combatSub === 'shootfight') {
+    html += `
+      <div class="section-title">Shooting Phase <span class="rr">10.00</span></div>
+      <div class="card card-accent">
+        <p style="margin-bottom:8px;"><strong>1. Pick a unit</strong> <span class="rr">10.02</span> — Pick one unit, pick its shooting type, resolve ALL its attacks, then pick the next. After shooting, can't start an action this phase. Shooting (even Overwatch) turns Hidden off this turn and next.</p>
+        <p style="margin-bottom:8px;"><strong>2. Shooting type</strong> <span class="rr">10.04–10.07</span> — <strong>Normal</strong> (not in combat, didn't advance), <strong>Assault</strong> (advanced; Assault weapons only), <strong>Close-qtrs</strong> (in combat; Pistols at who you're fighting; Monsters/Vehicles can use other guns at −1 to hit), <strong>Indirect</strong> (didn't advance; can't-see targets get cover, 1–5 miss).</p>
+        <p style="margin-bottom:8px;"><strong>3. Pick a target</strong> <span class="rr">04.02, 06.01</span> — <strong>Visible:</strong> see any part of 1 model → whole unit can be shot. <strong>Hidden:</strong> only within 15" (12" Gone to Ground). <strong>Cover:</strong> BS 1 worse. <strong>Plunging fire:</strong> 3"+ high (or Towering within 12") → BS 1 better. <strong>In combat?</strong> Enemies in combat can't be shot, except monsters & vehicles (−1 to hit, no [BLAST]).</p>
+        <div class="note-box">
+          <strong>Before you roll:</strong><br>
+          • <strong>Weapons:</strong> Shooting: each model fires all ranged weapons. Fighting: pick <strong>one</strong> melee weapon (+ [EXTRA ATTACKS]).<br>
+          • <strong>Split fire:</strong> Pick target per weapon if visible & in range.<br>
+          • <strong>Random numbers:</strong> D6 attacks rolled when attacking. Random damage (D3, D6+1) rolled per attack after they pick the model.<br>
+          • <strong>Two profiles:</strong> Pick one (e.g. frag or krak) when choosing weapons.
+        </div>
+        <div class="xref-row">
+          ${xrefChip('strat-smoke', 'Smokescreen (1CP)')}
+          ${xrefChip('strat-explosives', 'Explosives (1CP)')}
+          ${xrefChip('strat-overwatch', 'Fire Overwatch (1CP)')}
+        </div>
+      </div>
+
+      <div class="section-title">Fight Phase <span class="rr">12.00</span></div>
+      <p class="section-sub">The player whose turn it is always goes first.</p>
+      <div class="card card-accent">
+        <p style="margin-bottom:8px;"><strong>1. Pile in</strong> <span class="rr">12.02</span> — Up to 3", optional. Who: units in combat, charged, or doing an overrun. Move toward who you're fighting (not in combat? Any enemy within 5"). Touching models stay put; others end closer, in combat if they can. Must end in combat, or you can't pile in.</p>
+        <p style="margin-bottom:8px;"><strong>2. Fight</strong> <span class="rr">12.04</span> — Every unit selected must fight. <strong>First:</strong> Fights First (all chargers), take turns. <strong>Then:</strong> everyone else, take turns. <strong>Overrun:</strong> not in combat any more (target died)? Pile in again, then attack. Anyone you touch can fight too.</p>
+        <p style="margin-bottom:8px;"><strong>3. Consolidate</strong> <span class="rr">12.07</span> — Up to 3", optional. Use the <strong>first</strong> one that fits (can't skip):<br>
+          <span class="txt-red">1.</span> <strong>Stay in the fight</strong> (still in combat; touching models stay put).<br>
+          <span class="txt-red">2.</span> <strong>Jump into a new fight</strong> (enemy within 3"; if they haven't fought, they fight you right now).<br>
+          <span class="txt-red">3.</span> <strong>Grab an objective</strong> (objective within 3", no enemy; end on it, not in combat).</p>
+        <div class="xref-row">
+          ${xrefChip('coherency', 'Unit Coherency (2" / 9")')}
+          ${xrefChip('strat-epic', 'Epic Challenge (1CP)')}
+          ${xrefChip('strat-counter', 'Counteroffensive (2CP)')}
+        </div>
+      </div>
+      <div class="note-box" style="font-size:13px;">
+        In combat = within 2" horizontally (5" vertically). Chargers have Fights First until end of turn. A battle-shocked unit that falls back makes a hazard roll per model. End of phase: rules first, then scoring.
+      </div>
+    `;
   } else {
-    currentPhaseIndex = -1;
+    html += `<div class="section-title">Weapon Keywords <span class="rr">24.00</span></div>`;
+    WEAPON_KEYWORDS.forEach(g => {
+      html += `<div class="card">
+        <div class="card-head"><div class="card-title card-title-red">${g.group}</div></div>
+        ${g.items.map(k => `
+          <div style="margin-bottom:9px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
+              <strong class="txt-red">${k.name}</strong>
+              <span class="rr">${k.rr}</span>
+            </div>
+            <div style="font-size:13.5px;">${k.desc}</div>
+          </div>
+        `).join('')}
+      </div>`;
+    });
+    html += `<div class="note-box"><strong>[ABILITY: KEYWORD]</strong> only works vs units with that keyword. <strong>Same ability twice</strong> doesn't stack, even with different numbers: pick one.</div>`;
   }
+
+  mainEl.innerHTML = html;
 }
 
-function goHome() {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-home').classList.add('active');
-  document.getElementById('phase-bar').classList.remove('visible');
-  window.scrollTo(0, 0);
-  currentPhaseIndex = -1;
+/* --- TAB 3: FIELD --- */
+function renderField() {
+  const subs = [
+    ['los', 'LoS & Terrain'],
+    ['move', 'Move & Reserves'],
+    ['obj', 'Obj & Morale']
+  ];
+  let html = `<div class="sub-pills">${subs.map(([id, lbl]) => `<button class="pill ${state.fieldSub === id ? 'active' : ''}" data-field-sub="${id}">${lbl}</button>`).join('')}</div>`;
+
+  if (state.fieldSub === 'los') {
+    html += `
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="card" style="margin:0;background:var(--ink-badge);color:var(--ink-badge-text);border-color:var(--ink-badge);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="font-family:var(--font-serif);font-size:17px;">Hidden</strong>
+            <span class="rr" style="background:rgba(255,255,255,0.14);color:#fff;border:none;">13.09</span>
+          </div>
+          <div style="font-size:13px;">They can't shoot you at all unless they're close.</div>
+        </div>
+        <div class="card" style="margin:0;border-color:var(--border-strong);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="font-family:var(--font-serif);font-size:17px;">Cover</strong>
+            <span class="rr">13.08</span>
+          </div>
+          <div style="font-size:13px;">They can shoot you, but their BS gets 1 worse (3+ → 4+).</div>
+        </div>
+      </div>
+
+      <div class="card card-accent">
+        <div class="card-head"><div class="card-title card-title-red">You are Hidden if ALL are true</div><span class="rr">13.09</span></div>
+        <p><span class="txt-red">✓</span> Infantry, Beasts or Swarm</p>
+        <p><span class="txt-red">✓</span> Inside a terrain area with walls, ruins or woods (craters alone don't count)</p>
+        <p><span class="txt-red">✓</span> Your unit didn't shoot this turn or last turn (turn 1 counts as not shot)</p>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="mini-box"><span class="txt-red" style="font-size:20px;">15"</span><br>Enemies further than this can't see you</div>
+          <div class="mini-box"><span class="txt-red" style="font-size:20px;">12"</span><br><strong>Gone to Ground:</strong> also behind a building or ruin wall</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Line of Sight: check in order</div><span class="rr">06.01, 13.07</span></div>
+        <div class="step-list">
+          <div class="step-row"><div class="step-num">1</div><div><strong>Draw the line.</strong> Thin line from any part of shooter to any part of target. Models in both units don't block it.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div><strong>Blocking terrain.</strong> Can't see through terrain area with walls, ruins or woods. You CAN see into or out of the one you're standing in.</div></div>
+          <div class="step-row"><div class="step-num">3</div><div><strong>Solid walls.</strong> Buildings and ruins block sight through low doors, windows and holes (3" or lower).</div></div>
+          <div class="step-row"><div class="step-num">4</div><div><strong>Hidden.</strong> Only enemies within 15" (12" Gone to Ground) can see it.</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="mini-box"><strong>Visible:</strong> see any part of one model → whole unit can be shot.</div>
+          <div class="mini-box"><strong>Fully visible:</strong> see every part. Not fully visible can give cover.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Cover &amp; Tips</div><span class="rr">13.08</span></div>
+        <p style="margin-bottom:5px;"><strong>Cover</strong> only if EVERY model is infantry/beast/swarm in terrain, or partly blocked by terrain. Ignores Cover cancels it, but not Stealth.</p>
+        <p style="margin-bottom:5px;"><strong>Cover changes BS, not the roll.</strong> Stacks with −1 to hit roll (3+ can need 5+).</p>
+        <p style="margin-bottom:5px;">One model outside terrain? Whole unit can be seen. Shooting (even Overwatch) turns Hidden off this turn &amp; next. Measure from hidden model to shooter. Indirect Fire doesn't need to see, so it can reach hidden units.</p>
+      </div>
+
+      <div class="section-title">Terrain Types <span class="rr">13.02–13.05</span></div>
+      <p class="section-sub">A terrain area is the base/mat/agreed footprint. One area can mix types.</p>
+      <div class="card">
+        <p style="margin-bottom:8px;"><strong>Exposed</strong> <span class="txt-muted"><em>(Craters, razorwire, debris)</em></span><br>
+          <strong>Moving:</strong> Everyone freely. <strong>Seeing:</strong> Doesn't block sight. <strong>Hiding:</strong> Area with only exposed does NOT let you hide.</p>
+        <p style="margin-bottom:8px;"><strong>Light</strong> <span class="txt-muted"><em>(Barricades, low walls, statues)</em></span><br>
+          <strong>Moving:</strong> Everyone freely. <strong>Seeing:</strong> Makes area <strong>obscuring</strong> (can't see through, only into/out of). <strong>Hiding:</strong> Infantry, Beasts, Swarms inside can be Hidden.</p>
+        <p><strong>Dense</strong> <span class="txt-muted"><em>(Buildings, ruins, containers, woods)</em></span><br>
+          <strong>Moving:</strong> Infantry, Beasts, Swarms, Mobile walk through walls; Infantry, Beasts, Swarms climb through floors; everyone else only through sections ≤2" tall, else climb over (can't end up top). <strong>Seeing:</strong> Obscuring + <strong>Solid</strong> (no seeing through doors/windows/gaps ≤3"; can't end move poking through). <strong>Hiding:</strong> Infantry, Beasts, Swarms inside can be Hidden; behind dense wall = Gone to Ground (12").</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title card-title-red">Climbing, Plunging Fire &amp; Terrain Objectives</div></div>
+        <p style="margin-bottom:8px;"><strong>Climbing</strong> <span class="rr">13.06</span> — Stay within ½" of terrain going up/down; vertical distance counts toward move. Ending on upper level: only Infantry, Beasts, Swarms, Fly or Monsters; base must stand steady with no overhang.</p>
+        <p style="margin-bottom:8px;"><strong>Plunging Fire</strong> <span class="rr">22.05</span> — Shooting visible unit with a model on the ground? <strong>BS 1 better</strong> if shooter is on terrain <strong>3"+ high</strong> OR shooter is <strong>Towering</strong> and target is within 12". <em>Doesn't work for or against Aircraft.</em></p>
+        <p><strong>Objectives are terrain</strong> <span class="rr">14.01</span> — Being inside that terrain area = in range. No terrain? Use a 40mm marker: within 3" across and 5" up.</p>
+      </div>
+    `;
+  } else if (state.fieldSub === 'move') {
+    html += `
+      <div class="card card-accent">
+        <div class="card-head"><div class="card-title card-title-red">Moving</div><span class="rr">09.05–09.07</span></div>
+        ${XREF_DB['moving'].html}
+      </div>
+      <div class="card card-accent">
+        <div class="card-head"><div class="card-title card-title-red">Reserves &amp; Deep Strike</div><span class="rr">20.00, 24.09</span></div>
+        ${XREF_DB['reserves'].html}
+      </div>
+      <div class="card card-accent">
+        <div class="card-head"><div class="card-title card-title-red">Transports</div><span class="rr">18.00</span></div>
+        ${XREF_DB['transports'].html}
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="card card-accent">
+        <div class="card-head"><div class="card-title card-title-red">Objectives &amp; Actions</div><span class="rr">14.00, 16.01</span></div>
+        ${XREF_DB['objectives'].html}
+      </div>
+      <div class="card card-accent">
+        <div class="card-head"><div class="card-title card-title-red">Battle-shock</div><span class="rr">08.03</span></div>
+        ${XREF_DB['battleshock'].html}
+      </div>
+    `;
+  }
+
+  mainEl.innerHTML = html;
 }
 
-function goToPhase(n) {
-  showScreen('screen-phase-' + n);
+/* --- TAB 4: MISSIONS --- */
+function renderMissions() {
+  const subs = [
+    ['primary', 'Primary Matcher'],
+    ['secondary', 'Secondaries (18)']
+  ];
+  let html = `<div class="sub-pills">${subs.map(([id, lbl]) => `<button class="pill ${state.missionSub === id ? 'active' : ''}" data-mission-sub="${id}">${lbl}</button>`).join('')}</div>`;
+
+  if (state.missionSub === 'primary') {
+    const myM = PRIMARY_MISSIONS[state.myDisp][state.oppDisp];
+    const oppM = PRIMARY_MISSIONS[state.oppDisp][state.myDisp];
+    const isMirror = state.myDisp === state.oppDisp;
+
+    html += `
+      <p class="section-sub">Max 45 primary VP a game, 15 a turn. Selection stays saved for your game.</p>
+      <div class="disp-group">
+        <div class="disp-label">Your Disposition</div>
+        <div class="disp-pills">
+          ${DISPOSITIONS.map(d => `<button class="disp-pill ${state.myDisp === d ? 'active-me' : ''}" data-my-disp="${d}">${d}</button>`).join('')}
+        </div>
+      </div>
+      <div class="disp-group">
+        <div class="disp-label">Opponent's Disposition</div>
+        <div class="disp-pills">
+          ${DISPOSITIONS.map(d => `<button class="disp-pill ${state.oppDisp === d ? 'active-opp' : ''}" data-opp-disp="${d}">${d}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="card card-accent">
+        <div class="card-head">
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--accent);">${isMirror ? 'Mirror Match — Both Play' : 'Your Primary Mission'}</div>
+            <div class="card-title">${myM.name} ${myM.action ? tGood('ACTION') : ''}</div>
+          </div>
+          <span class="tag tag-red">${state.myDisp}</span>
+        </div>
+        ${myM.lines.map(l => `<div class="mission-line">${l}</div>`).join('')}
+        ${myM.action ? `<div class="xref-row">${xrefChip('objectives', 'Action Rules')}</div>` : ''}
+      </div>
+
+      ${!isMirror ? `
+      <div class="card card-ink">
+        <div class="card-head">
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Opponent's Primary Mission</div>
+            <div class="card-title">${oppM.name} ${oppM.action ? tGood('ACTION') : ''}</div>
+          </div>
+          <span class="tag tag-ink">${state.oppDisp}</span>
+        </div>
+        ${oppM.lines.map(l => `<div class="mission-line">${l}</div>`).join('')}
+      </div>` : ''}
+
+      <div class="acc-item" id="acc-legend">
+        <button class="acc-btn" data-acc="acc-legend">
+          <span class="acc-left">Timing &amp; Tag Legend</span>
+          <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body">
+          <p style="margin-bottom:6px;">${tRed('Red')} every round &nbsp; ${tInk('Dark')} from round 2 / round shown &nbsp; ${tNeu('EOB')} end of battle &nbsp; ${tGood('ACTION')} needs Shooting phase action</p>
+          <p style="font-size:13px;color:var(--text-muted);"><strong>CMD</strong> = end of your Command phase (end of turn in R5). <strong>EOT</strong> = end of your turn. <strong>any EOT</strong> = end of either turn. <strong>opp EOT</strong> = end of opponent's turn (or end of R5). <strong>SOT</strong> = start of your turn. <strong>SHT</strong> = action in your Shooting phase.</p>
+        </div>
+      </div>
+    `;
+  } else {
+    const filters = [
+      ['all', 'All (18)'],
+      ['fixed', 'Fixed (4)'],
+      ['action', 'Action (2)'],
+      ['tactical', 'Tactical Only']
+    ];
+    const filtered = SECONDARIES.filter(s => {
+      if (state.secFilter === 'fixed') return s.fixed;
+      if (state.secFilter === 'action') return s.action;
+      if (state.secFilter === 'tactical') return !s.fixed;
+      return true;
+    });
+
+    html += `
+      <div class="note-box" style="margin-top:0;margin-bottom:10px;font-size:13px;">
+        <strong>Fixed:</strong> pick 2 ${tNeu('FIXED')} cards all game. <strong>Tactical:</strong> draw 2 at start of each Command phase. Max 45 VP/game, 15/round, 20/fixed card. Aircraft &amp; Battle-shocked units don't count for position cards.
+      </div>
+      <div class="sub-pills">${filters.map(([id, lbl]) => `<button class="pill ${state.secFilter === id ? 'active' : ''}" data-sec-filter="${id}">${lbl}</button>`).join('')}</div>
+      ${filtered.map(s => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+            <strong style="font-size:15.5px;">${s.name}</strong>
+            <div>${s.fixed ? tNeu('FIXED') : ''} ${s.action ? tGood('ACTION') : ''}</div>
+          </div>
+          <div style="font-size:14px;">${s.text}</div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  mainEl.innerHTML = html;
 }
 
-function updatePhaseBar(activeIdx) {
-  document.querySelectorAll('.phase-pip').forEach(pip => {
-    const i = parseInt(pip.dataset.phase);
-    pip.classList.remove('active','done');
-    if (i === activeIdx) pip.classList.add('active');
-    else if (i < activeIdx) pip.classList.add('done');
+/* --- TAB 5: REF --- */
+function renderRef() {
+  const subs = [
+    ['strats', 'Stratagems'],
+    ['abilities', 'Abilities'],
+    ['army', 'Army & Setup'],
+    ['glossary', 'Glossary']
+  ];
+  let html = `<div class="sub-pills">${subs.map(([id, lbl]) => `<button class="pill ${state.refSub === id ? 'active' : ''}" data-ref-sub="${id}">${lbl}</button>`).join('')}</div>`;
+
+  if (state.refSub === 'strats') {
+    const pFilters = ['All', 'Any', 'CMD', 'MOV', 'SHT', 'CRG', 'FGT'];
+    const list = state.stratFilter === 'All' ? STRATAGEMS : STRATAGEMS.filter(s => s.phase === state.stratFilter);
+    html += `
+      <div class="section-title">Core Stratagems <span class="rr">15.00</span></div>
+      <p class="section-sub">Each stratagem once per phase. One stratagem per unit per phase. Can't target your battle-shocked units.</p>
+      <div class="sub-pills">${pFilters.map(f => `<button class="pill ${state.stratFilter === f ? 'active' : ''}" data-strat-filter="${f}">${f}</button>`).join('')}</div>
+      ${list.map(s => `
+        <div class="card card-accent">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+            <strong style="font-size:15.5px;">${s.name}</strong>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span class="tag tag-red">${s.cp} CP</span>
+              <span class="tag tag-ink">${s.phase}</span>
+              <span class="rr">${s.rr}</span>
+            </div>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:4px;"><strong>When:</strong> ${s.when}</div>
+          <div style="font-size:14px;">${s.desc}</div>
+        </div>
+      `).join('')}
+    `;
+  } else if (state.refSub === 'abilities') {
+    html += `<div class="section-title">Unit Abilities <span class="rr">24.00</span></div>`;
+    UNIT_ABILITIES.forEach(g => {
+      html += `<div class="card">
+        <div class="card-head"><div class="card-title card-title-red">${g.group}</div></div>
+        ${g.items.map(a => `
+          <div style="margin-bottom:9px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
+              <strong>${a.name}</strong>
+              <span class="rr">${a.rr}</span>
+            </div>
+            <div style="font-size:13.5px;">${a.desc}</div>
+          </div>
+        `).join('')}
+      </div>`;
+    });
+  } else if (state.refSub === 'army') {
+    html += `
+      <div class="acc-item open" id="acc-list">
+        <button class="acc-btn" data-acc="acc-list">
+          <span class="acc-left">1. Build your list</span>
+          <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body">
+          <div class="step-list">
+            <div class="step-row"><div class="step-num">1</div><div><strong>Start a roster:</strong> On paper or in the app. Show it to your opponent before the game.</div></div>
+            <div class="step-row"><div class="step-num">2</div><div><strong>Pick your army faction:</strong> One faction keyword. Faction abilities only work on units that have it.</div></div>
+            <div class="step-row"><div class="step-num">3</div><div><strong>Pick a battle size:</strong> Agree with opponent. Sets points, DP, enhancements and unit limits.</div></div>
+            <div class="step-row"><div class="step-num">4</div><div><strong>Pick detachments:</strong> Spend Detachment Points (DP). No detachment twice. Follow any units they say you must or can't take.</div></div>
+            <div class="step-row"><div class="step-num">5</div><div><strong>Pick units:</strong> Units with your faction keyword. Note models, wargear, upgrades and points.</div></div>
+            <div class="step-row"><div class="step-num">6</div><div><strong>Pick your Warlord:</strong> One Character with your army faction keyword. Some must be Warlord if taken. Strategic Commander Warlords make bonus CP while alive.</div></div>
+            <div class="step-row"><div class="step-num">7</div><div><strong>Attach leaders and support:</strong> Each bodyguard takes at most 1 leader and 1 support. Support units must be attached.</div></div>
+            <div class="step-row"><div class="step-num">8</div><div><strong>Add enhancements:</strong> From your detachments, adding their points to the unit.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item open" id="acc-limits">
+        <button class="acc-btn" data-acc="acc-limits">
+          <span class="acc-left">2. Limits to check <span class="rr">20.00, 18.00</span></span>
+          <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body">
+          <table class="data-table">
+            <tr><th>Size</th><th>Points</th><th>DP</th><th>Enh.</th><th>Units</th></tr>
+            <tr><td><strong>Incursion</strong></td><td>1000</td><td>2</td><td>2</td><td>2</td></tr>
+            <tr><td><strong>Strike Force</strong></td><td>2000</td><td>3</td><td>4</td><td>3</td></tr>
+          </table>
+          <p style="margin-top:8px;"><strong>Units</strong> = max units with same datasheet name. Battleline &amp; Dedicated Transports get double; Epic Heroes only 1 each. At Incursion you can take one 3 DP detachment as your only detachment.</p>
+          <p style="margin-top:8px;"><strong>Enhancements:</strong> Only Characters (never Epic Heroes). No duplicates; max 1 per unit (attached units included).</p>
+          <div class="note-box"><strong>Upgrades</strong> are enhancements that can go on non-Characters. Take the same one up to 3 times; 2nd and 3rd don't count toward your limit, but each costs points.</div>
+          <p style="margin-top:8px;"><strong>Before the battle:</strong> Up to half your points in strategic reserves (Aircraft always do). Dedicated Transports need a unit inside. Use current app points; enhancements add to cost. <strong>Battle Ready</strong> (fully painted): +10 VP, for 100 VP possible (45 primary, 45 secondary, 10).</p>
+        </div>
+      </div>
+
+      <div class="acc-item open" id="acc-setup">
+        <button class="acc-btn" data-acc="acc-setup">
+          <span class="acc-left">3. Setting up a game</span>
+          <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body">
+          <div class="step-list">
+            <div class="step-row"><div class="step-num">1</div><div><strong>Pick your force disposition:</strong> One your detachments unlock. Event packs fix it at list building; core rules pick before each game. Both reveal.</div></div>
+            <div class="step-row"><div class="step-num">2</div><div><strong>Find your primary mission:</strong> Your disposition vs theirs (see Missions tab).</div></div>
+            <div class="step-row"><div class="step-num">3</div><div><strong>Choose secondaries:</strong> Fixed (2 cards all game) or Tactical (draw 2 each Command phase).</div></div>
+            <div class="step-row"><div class="step-num">4</div><div><strong>Roll a layout:</strong> Each mission has 3. Objectives: your home, 2 expansions, 1 or 2 in the centre.</div></div>
+            <div class="step-row"><div class="step-num">5</div><div><strong>Roll off:</strong> For attacker and defender.</div></div>
+            <div class="step-row"><div class="step-num">6</div><div><strong>Deploy:</strong> Set up in deployment zone. Declare reserves and who starts in transports.</div></div>
+            <div class="step-row"><div class="step-num">7</div><div><strong>Infiltrators and Scouts:</strong> Infiltrators set up >8" from enemy zone &amp; units. Scouts move up to X", ending >8" from enemies.</div></div>
+            <div class="step-row"><div class="step-num">8</div><div><strong>Start round 1:</strong> The mission says who goes first; they go first every round.</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="section-title">Reading a Datasheet</div>
+      <div class="grid-2">
+        ${GLOSSARY.map(([k, v]) => `
+          <div class="mini-box">
+            <strong class="txt-red" style="font-size:15px;">${k}</strong><br>
+            <span style="font-size:13px;">${v}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  mainEl.innerHTML = html;
+}
+
+/* ==========================================================================
+   GLOBAL INSTANT SEARCH
+   ========================================================================== */
+const SEARCH_INDEX = [];
+function buildSearchIndex() {
+  Object.entries(XREF_DB).forEach(([id, item]) => {
+    const plain = item.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    SEARCH_INDEX.push({ id, title: item.title, rr: item.rr || '', cat: item.cat, text: plain, type: 'xref' });
+  });
+  SECONDARIES.forEach(s => {
+    const plain = s.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    SEARCH_INDEX.push({ title: s.name, rr: '', cat: 'Secondary Mission', text: plain, type: 'sec', html: `<p>${s.text}</p>` });
+  });
+  DISPOSITIONS.forEach(d1 => {
+    DISPOSITIONS.forEach(d2 => {
+      const m = PRIMARY_MISSIONS[d1][d2];
+      const plain = m.lines.join(' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      SEARCH_INDEX.push({
+        title: `${m.name} (${d1} vs ${d2})`, rr: '', cat: 'Primary Mission', text: plain, type: 'prim',
+        html: m.lines.map(l => `<div class="mission-line">${l}</div>`).join('')
+      });
+    });
   });
 }
 
-function toggleDrawer(id) {
-  const drawer = document.getElementById(id);
-  const overlay = document.getElementById('overlay-' + id);
-  const isOpen = drawer.classList.contains('open');
-  closeAllDrawers();
-  if (!isOpen) {
-    drawer.classList.add('open');
-    overlay.classList.add('open');
-    document.getElementById('btn-strat-drawer').classList.toggle('active-drawer', id === 'drawer-strat');
-    document.getElementById('btn-ability-drawer').classList.toggle('active-drawer', id === 'drawer-ability');
+const searchInput = document.getElementById('global-search');
+const searchClear = document.getElementById('search-clear');
+const searchView = document.getElementById('search-view');
+
+function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function highlight(str, q) {
+  if (!q) return str;
+  const re = new RegExp(`(${escapeRegExp(q)})`, 'gi');
+  return str.replace(re, '<mark>$1</mark>');
+}
+
+function handleSearch() {
+  const q = searchInput.value.trim();
+  searchClear.classList.toggle('visible', q.length > 0);
+  if (!q) {
+    searchView.classList.remove('active');
+    mainEl.classList.remove('hidden');
+    return;
   }
-}
+  mainEl.classList.add('hidden');
+  searchView.classList.add('active');
 
-function closeDrawer(id) {
-  document.getElementById(id).classList.remove('open');
-  document.getElementById('overlay-' + id).classList.remove('open');
-  document.getElementById('btn-strat-drawer').classList.remove('active-drawer');
-  document.getElementById('btn-ability-drawer').classList.remove('active-drawer');
-}
+  const ql = q.toLowerCase();
+  const matches = SEARCH_INDEX
+    .map(item => {
+      let score = 0;
+      if (item.rr.toLowerCase().includes(ql)) score += 10;
+      if (item.title.toLowerCase().includes(ql)) score += 6;
+      if (item.text.toLowerCase().includes(ql)) score += 2;
+      if (item.cat.toLowerCase().includes(ql)) score += 1;
+      return { item, score };
+    })
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 30);
 
-function closeAllDrawers() {
-  ['drawer-strat','drawer-ability'].forEach(id => {
-    document.getElementById(id).classList.remove('open');
-    document.getElementById('overlay-' + id).classList.remove('open');
+  if (!matches.length) {
+    searchView.innerHTML = `<div class="search-count">No results for "${q}". Try keywords like "cover", "overwatch", "24.10", or "charge".</div>`;
+    return;
+  }
+
+  searchView.innerHTML = `
+    <div class="search-count">${matches.length} result${matches.length === 1 ? '' : 's'} for "${q}"</div>
+    ${matches.map((m, i) => `
+      <button class="search-card" data-search-idx="${i}">
+        <div class="search-meta">
+          <span class="search-cat">${m.item.cat}</span>
+          ${m.item.rr ? `<span class="rr">${highlight(m.item.rr, q)}</span>` : ''}
+        </div>
+        <div class="search-title">${highlight(m.item.title, q)}</div>
+        <div class="search-snippet">${highlight(m.item.text.slice(0, 150) + (m.item.text.length > 150 ? '…' : ''), q)}</div>
+      </button>
+    `).join('')}
+  `;
+
+  searchView.querySelectorAll('.search-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = matches[Number(btn.dataset.searchIdx)].item;
+      if (m.type === 'xref') openSheet(m.id);
+      else {
+        sheetTitle.textContent = m.title;
+        sheetRr.classList.add('hidden');
+        sheetBody.innerHTML = m.html;
+        sheetBackdrop.classList.add('open');
+      }
+    });
   });
-  document.getElementById('btn-strat-drawer').classList.remove('active-drawer');
-  document.getElementById('btn-ability-drawer').classList.remove('active-drawer');
 }
 
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeAllDrawers();
-  if (e.key === 'ArrowRight' && currentPhaseIndex >= 0 && currentPhaseIndex < 4) goToPhase(currentPhaseIndex + 1);
-  if (e.key === 'ArrowLeft' && currentPhaseIndex > 0) goToPhase(currentPhaseIndex - 1);
+searchInput.addEventListener('input', handleSearch);
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  handleSearch();
+  searchInput.focus();
 });
+
+/* ==========================================================================
+   DELEGATED CLICK HANDLERS
+   ========================================================================== */
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.tab = btn.dataset.tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+    if (searchInput.value) {
+      searchInput.value = '';
+      handleSearch();
+    }
+    render();
+  });
+});
+
+mainEl.addEventListener('click', (e) => {
+  const xref = e.target.closest('[data-xref]');
+  if (xref) { openSheet(xref.dataset.xref); return; }
+
+  const phaseBtn = e.target.closest('[data-phase], [data-phase-nav]');
+  if (phaseBtn) {
+    const target = phaseBtn.dataset.phase || phaseBtn.dataset.phaseNav;
+    if (target) { state.phase = target; renderTurn(); }
+    return;
+  }
+
+  const cSub = e.target.closest('[data-combat-sub]');
+  if (cSub) { state.combatSub = cSub.dataset.combatSub; renderCombat(); return; }
+
+  const wCalc = e.target.closest('[data-wcalc]');
+  if (wCalc) {
+    const act = wCalc.dataset.wcalc;
+    if (act === 's-' && state.woundS > 1) state.woundS--;
+    if (act === 's+' && state.woundS < 24) state.woundS++;
+    if (act === 't-' && state.woundT > 1) state.woundT--;
+    if (act === 't+' && state.woundT < 24) state.woundT++;
+    document.getElementById('wc-s').textContent = state.woundS;
+    document.getElementById('wc-t').textContent = state.woundT;
+    document.getElementById('wc-res').textContent = calcWoundRoll(state.woundS, state.woundT);
+    return;
+  }
+
+  const fSub = e.target.closest('[data-field-sub]');
+  if (fSub) { state.fieldSub = fSub.dataset.fieldSub; renderField(); return; }
+
+  const mSub = e.target.closest('[data-mission-sub]');
+  if (mSub) { state.missionSub = mSub.dataset.missionSub; renderMissions(); return; }
+
+  const myD = e.target.closest('[data-my-disp]');
+  if (myD) {
+    state.myDisp = myD.dataset.myDisp;
+    localStorage.setItem('wh40k_myDisp', state.myDisp);
+    renderMissions();
+    return;
+  }
+
+  const oppD = e.target.closest('[data-opp-disp]');
+  if (oppD) {
+    state.oppDisp = oppD.dataset.oppDisp;
+    localStorage.setItem('wh40k_oppDisp', state.oppDisp);
+    renderMissions();
+    return;
+  }
+
+  const secF = e.target.closest('[data-sec-filter]');
+  if (secF) { state.secFilter = secF.dataset.secFilter; renderMissions(); return; }
+
+  const rSub = e.target.closest('[data-ref-sub]');
+  if (rSub) { state.refSub = rSub.dataset.refSub; renderRef(); return; }
+
+  const sFilt = e.target.closest('[data-strat-filter]');
+  if (sFilt) { state.stratFilter = sFilt.dataset.stratFilter; renderRef(); return; }
+
+  const acc = e.target.closest('[data-acc]');
+  if (acc) {
+    const el = document.getElementById(acc.dataset.acc);
+    if (el) el.classList.toggle('open');
+  }
+});
+
+// Boot
+initTheme();
+buildSearchIndex();
+render();
 </script>
 </body>
 </html>
